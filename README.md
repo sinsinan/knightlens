@@ -1,0 +1,68 @@
+# KnightLens
+
+An open-source, local-first chess study, puzzle studio, sparring arena, and post-game Stockfish WASM analysis workspace.
+
+> **Disclaimer:** KnightLens is an independent open-source project. It is **not** affiliated with, endorsed by, or sponsored by Chess.com or Lichess.
+
+## Features
+
+- **In-Browser Stockfish Analysis (`/game/...`):** Full-game move classification (`Sacrifice !!`, `Critical !`, `Best ★`, `Strong ✓`, `Solid`, `Theory`, `Inaccuracy ?!`, `Mistake ?`, `Missed Win ✕`, `Blunder ??`), **Performance Est.**, live MultiPV engine lines (`Depth 10–15`), click-to-play best lines, interactive mistake Retry, and one-click **Copy FEN** / **Make Puzzle**.
+- **Fork Any Position into a New Tab (`/play`):** Branch from any mainline move, engine variation, custom FEN, or curated **Opening Sparring** line (`Italian Game`, `Sicilian Defense`, `French Defense`, `Queen's Gambit`, `London System`, `King's Indian`). Spar against Stockfish calibrated to your opponent's Elo + 50 (with `±50` controls, presets `500–2800`, Swap Sides, Undo, Hint) or switch to **Free Sandbox**, then click **Save & Review Fork** without skewing competitive Insights.
+- **Stockfish Tactical Puzzle Studio (`/puzzles`):** Includes 6 verified classic puzzles, batch puzzle mining from your own games (`Mine from Archive`), **Create from FEN** verifier, pulsing piece-origin hints, keyboard shortcuts (`h` hint, `n` next, `r` retry, `f` flip), and local persistence in `data/puzzles.json`.
+- **BYO AI Chess Coach Agent (`/agent` + embedded `AI Coach` panels):** Works out of the box with the offline **Built-in Local Coach** (grounded in Stockfish MultiPV + `chess.js`), or connect your own **Ollama** local LLM, **Google Gemini**, or **OpenAI-compatible** endpoint (`OpenAI`, `OpenRouter`, `Groq`, `LM Studio`, `vLLM`) via the local Vite proxy. Features clickable legal move pills and strict Socratic no-spoiler puzzle hints.
+- **Multi-Platform Archive Sync & Multi-Game Import (`/games`, `/import`, `/insights`):** Import single or multi-game `.pgn` collections, load custom FENs into `/play`, or sync public **Chess.com** and **Lichess** archives to `data/games.json` (git-ignored). Insights tracks accuracy by phase, castling rate, loss breakdown, openings, and practice recommendations.
+
+## Quick Start
+
+```bash
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173`.
+
+### Optional Environment Variables (BYO AI Providers)
+
+If you use Google Gemini or an OpenAI-compatible API without pasting a key in `/agent`, set:
+
+```bash
+export GEMINI_API_KEY=...
+# or
+export OPENAI_API_KEY=...
+```
+
+### Optional CLI Sync
+
+```bash
+# Sync public games from Chess.com into local data/games.json
+npm run sync -- <your-chesscom-username>
+
+# Sync recent public games from Lichess into local data/games.json
+npm run sync:lichess -- <your-lichess-username>
+```
+
+### Tests & Production Build
+
+```bash
+npm test
+npm run build
+```
+
+### Cross-Platform Apps (PWA, Android & iOS via Capacitor)
+
+KnightLens runs from a single codebase across Web/PWA (with offline IndexedDB vault and Service Worker precaching Stockfish WASM), **Android**, and **iOS** (using Swift Package Manager):
+
+```bash
+# Build web/PWA assets and sync into android/ + ios/
+npm run cap:sync
+
+# Open native Android project in Android Studio
+npm run cap:android
+
+# Open native iOS project in Xcode (macOS)
+npm run cap:ios
+```
+
+## License
+
+KnightLens is licensed under the **GNU General Public License v3.0 (GPL-3.0)** because it bundles Stockfish WASM (`stockfish.js`, GPL-3.0). See [LICENSE](LICENSE) and [NOTICE](NOTICE) for full third-party attributions.

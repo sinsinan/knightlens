@@ -1,0 +1,26 @@
+KnightLens — Third-Party Licenses and Attributions
+==================================================
+
+KnightLens is an independent open-source project and is not affiliated with,
+endorsed by, or sponsored by Chess.com or Lichess.
+
+1. Stockfish (`stockfish.js`)
+   - License: GNU General Public License v3.0 (GPL-3.0)
+   - Copyright: Tord Romstad, Marco Costalba, Joona Kiiski, Gary Linscott,
+     and the Stockfish developers; Emscripten/WASM port by Stockfish.js
+     contributors.
+   - Included verbatim in `LICENSE`.
+
+2. Cburnett Chess Piece SVG Geometry (`src/components/ChessPieces.tsx`)
+   - Author: Colin M.L. Burnett (Wikimedia Commons)
+   - Licenses: CC BY-SA 3.0 / GPL-2.0+ / BSD-3-Clause
+
+3. Win-Probability & Move Accuracy Curve (`src/engine/classifier.ts`)
+   - Derived from Lichess open-source win-probability and accuracy formulas
+     (AGPL-3.0 / public mathematical model).
+
+4. Open-Source Libraries
+   - `chess.js` — BSD-2-Clause
+   - `react`, `react-dom`, `react-router-dom`, `vite`, `tailwindcss`, `vitest` — MIT
+   - `lucide-react` — ISC
+   - `typescript` — Apache-2.0

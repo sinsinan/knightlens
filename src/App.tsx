@@ -1,0 +1,77 @@
+import { Suspense, lazy } from 'react';
+import { Loader2 } from 'lucide-react';
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { Navbar } from './components/Navbar';
+import { GameVaultProvider } from './context/GameVaultContext';
+
+const HomePage = lazy(() =>
+  import('./pages/HomePage').then((m) => ({ default: m.HomePage })),
+);
+const GamesPage = lazy(() =>
+  import('./pages/GamesPage').then((m) => ({ default: m.GamesPage })),
+);
+const InsightsPage = lazy(() =>
+  import('./pages/InsightsPage').then((m) => ({ default: m.InsightsPage })),
+);
+const ImportPage = lazy(() =>
+  import('./pages/ImportPage').then((m) => ({ default: m.ImportPage })),
+);
+const PlayForkPage = lazy(() =>
+  import('./pages/PlayForkPage').then((m) => ({ default: m.PlayForkPage })),
+);
+const PuzzlesPage = lazy(() =>
+  import('./pages/PuzzlesPage').then((m) => ({ default: m.PuzzlesPage })),
+);
+const LearnPage = lazy(() =>
+  import('./pages/LearnPage').then((m) => ({ default: m.LearnPage })),
+);
+const AgentPage = lazy(() =>
+  import('./pages/AgentPage').then((m) => ({ default: m.AgentPage })),
+);
+const GameReviewPage = lazy(() =>
+  import('./pages/GameReviewPage').then((m) => ({ default: m.GameReviewPage })),
+);
+
+const RouteLoadingFallback = () => (
+  <div className="max-w-[1160px] w-full mx-auto p-10 flex items-center justify-center gap-2 text-xs text-[#a89f91]">
+    <Loader2 className="w-4 h-4 animate-spin text-[#c9964a]" />
+    <span>Loading view...</span>
+  </div>
+);
+
+export function App() {
+  return (
+    <GameVaultProvider>
+      <div className="min-h-screen bg-[#12100e] text-[#ede6d6] flex flex-col lg:flex-row">
+        <Navbar />
+        <div className="flex-1 min-w-0 flex flex-col pb-20 lg:pb-0">
+          <div className="flex-1">
+            <ErrorBoundary>
+              <Suspense fallback={<RouteLoadingFallback />}>
+                <Routes>
+                  <Route path="/" element={<HomePage />} />
+                  <Route path="/games" element={<GamesPage />} />
+                  <Route path="/insights" element={<InsightsPage />} />
+                  <Route path="/coach" element={<Navigate to="/insights" replace />} />
+                  <Route path="/import" element={<ImportPage />} />
+                  <Route path="/play" element={<PlayForkPage />} />
+                  <Route path="/puzzles" element={<PuzzlesPage />} />
+                  <Route path="/learn" element={<LearnPage />} />
+                  <Route path="/agent" element={<AgentPage />} />
+                  <Route path="/game/:gameSlug" element={<GameReviewPage />} />
+                  <Route path="*" element={<Navigate to="/" replace />} />
+                </Routes>
+              </Suspense>
+            </ErrorBoundary>
+          </div>
+          <footer className="lg:hidden border-t border-[#ede6d6]/[0.07] bg-[#161311] px-4 py-3 text-center text-[11px] text-[#756c60]">
+            KnightLens · Open-source chess study (GPL-3.0) · Not affiliated with Chess.com or Lichess.
+          </footer>
+        </div>
+      </div>
+    </GameVaultProvider>
+  );
+}
+
+export default App;
