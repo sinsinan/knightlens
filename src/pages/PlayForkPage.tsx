@@ -20,6 +20,7 @@ import {
   Loader2,
   MessageCircle,
   Minus,
+  MoreHorizontal,
   Plus,
   RotateCcw,
   ShieldAlert,
@@ -33,6 +34,7 @@ import {
 import { AgentCoachPanel } from '../components/AgentCoachPanel';
 import { BOARD_THEMES, ChessBoard } from '../components/ChessBoard';
 import { EvalBar } from '../components/EvalBar';
+import { MobileBottomSheet } from '../components/MobileBottomSheet';
 import { PlayerBar } from '../components/PlayerBar';
 import { useGameVault } from '../context/GameVaultContext';
 import { analyzeBoardThreats } from '../engine/chessHelpers';
@@ -349,6 +351,8 @@ const LoadedPlayFork: React.FC<LoadedPlayForkProps> = ({
   const [showSetup, setShowSetup] = useState<boolean>(
     config.isBareStart && config.initialForkMoves.length === 0,
   );
+  const [showMobileSetup, setShowMobileSetup] = useState(false);
+  const [showMobileOptions, setShowMobileOptions] = useState(false);
   const [setupFenInput, setSetupFenInput] = useState('');
   const [setupFenError, setSetupFenError] = useState<string | null>(null);
 
@@ -427,6 +431,7 @@ const LoadedPlayFork: React.FC<LoadedPlayForkProps> = ({
   }, [activeMoveNumber, activeTurn]);
 
   useEffect(() => {
+    if (typeof window !== 'undefined' && window.innerWidth < 1024) return;
     activeMoveRef.current?.scrollIntoView({
       block: 'nearest',
       behavior: 'smooth',
@@ -1100,7 +1105,7 @@ const LoadedPlayFork: React.FC<LoadedPlayForkProps> = ({
         : null;
 
   return (
-    <div className="max-w-[1160px] w-full mx-auto px-4 sm:px-6 py-4 sm:py-5 space-y-4">
+    <div className="max-w-[1160px] w-full mx-auto px-2 sm:px-4 lg:px-6 py-2 lg:py-5 space-y-2.5 lg:space-y-4">
       {config.sourceMissing && (
         <div className="bg-[#d18a3b]/15 border border-[#d18a3b]/35 text-[#e8b474] rounded-[4px] px-4 py-2.5 text-xs font-medium">
           Source game wasn&apos;t found locally — started from a clean board
@@ -1108,8 +1113,55 @@ const LoadedPlayFork: React.FC<LoadedPlayForkProps> = ({
         </div>
       )}
 
-      {/* Open Practice Header */}
-      <div className="border-b border-[#ede6d6]/[0.08] pb-3.5 flex flex-wrap items-center justify-between gap-2.5">
+      {/* Compact Mobile Practice Header */}
+      <div className="lg:hidden border-b border-[#ede6d6]/[0.08] pb-2 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <Link
+            to={backToSourceUrl}
+            aria-label={config.sourceGameId ? 'Back to Review' : 'Back to Games'}
+            className="inline-flex items-center justify-center w-11 h-11 rounded-[4px] bg-[#161311] text-[#a89f91] hover:text-[#ede6d6] border border-[#ede6d6]/[0.09] transition shrink-0"
+          >
+            <ArrowLeft className="w-4.5 h-4.5" />
+          </Link>
+          <div className="min-w-0">
+            <div className="text-[14px] font-serif font-medium text-[#ede6d6] truncate">
+              {config.sourceMeta
+                ? `${config.sourceMeta.white} vs ${config.sourceMeta.black}`
+                : mode === 'bot'
+                  ? `Computer · ${targetElo} Elo`
+                  : 'Free Analysis Board'}
+            </div>
+            <div className="text-[11px] text-[#a89f91] truncate">
+              {mode === 'bot'
+                ? `Playing ${userSide === 'w' ? 'White' : 'Black'}`
+                : 'Both sides manual'}
+              {forkMoves.length > 0 ? ` · ${forkMoves.length} moves` : ''}
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => setShowMobileSetup(true)}
+            className="inline-flex items-center gap-1.5 h-11 px-3 rounded-[4px] bg-[#161311] border border-[#ede6d6]/[0.09] text-xs font-medium text-[#ede6d6] cursor-pointer"
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5 text-[#c9964a]" />
+            <span>Setup</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowMobileOptions(true)}
+            aria-label="Practice options"
+            className="inline-flex items-center justify-center w-11 h-11 rounded-[4px] bg-[#161311] border border-[#ede6d6]/[0.09] text-[#a89f91] hover:text-[#ede6d6] cursor-pointer"
+          >
+            <MoreHorizontal className="w-5 h-5" />
+          </button>
+        </div>
+      </div>
+
+      {/* Desktop Open Practice Header */}
+      <div className="hidden lg:flex border-b border-[#ede6d6]/[0.08] pb-3.5 flex-wrap items-center justify-between gap-2.5">
         <div className="flex items-center gap-3 min-w-0">
           <Link
             to={backToSourceUrl}
@@ -1200,7 +1252,7 @@ const LoadedPlayFork: React.FC<LoadedPlayForkProps> = ({
             aria-label="Board theme"
             value={boardTheme}
             onChange={(e) => setBoardTheme(e.target.value as BoardThemeId)}
-            className="px-2.5 py-1.5 rounded-[4px] bg-[#161311] border border-[#ede6d6]/[0.09] text-xs font-medium text-[#ede6d6] cursor-pointer focus:outline-none focus:border-[#c9964a]"
+            className="px-2.5 py-1.5 rounded-[4px] bg-[#161311] border border-[#ede6d6]/[0.09] text-base lg:text-xs font-medium text-[#ede6d6] cursor-pointer focus:outline-none focus:border-[#c9964a]"
           >
             {(Object.keys(BOARD_THEMES) as BoardThemeId[]).map((id) => (
               <option key={id} value={id}>
@@ -1264,12 +1316,22 @@ const LoadedPlayFork: React.FC<LoadedPlayForkProps> = ({
       </div>
 
       {/* Main Board + Sidebar Grid */}
-      <main className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_410px] xl:grid-cols-[minmax(0,1fr)_440px] gap-5 sm:gap-6 items-start">
+      <main className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_410px] xl:grid-cols-[minmax(0,1fr)_440px] gap-4 lg:gap-6 items-start">
         {/* Left Column: EvalBar + Board + PlayerBars + Playback Controls */}
         <div className="flex flex-col items-center w-full">
+          {showEval && (
+            <div className="lg:hidden w-full max-w-[600px] mb-1">
+              <EvalBar
+                score={activeEvalScore}
+                flipped={flipped}
+                orientation="horizontal"
+              />
+            </div>
+          )}
+
           <div className="w-full max-w-[600px] flex items-stretch gap-2.5">
             {showEval && (
-              <div className="py-12">
+              <div className="hidden lg:block py-12">
                 <EvalBar score={activeEvalScore} flipped={flipped} />
               </div>
             )}
@@ -1299,9 +1361,136 @@ const LoadedPlayFork: React.FC<LoadedPlayForkProps> = ({
             </div>
           </div>
 
-          {/* Playback & Branch Controls */}
+          {/* Mobile Above-the-Fold Live Play Action Strip */}
+          <section
+            aria-label="Quick Play Controls"
+            className="lg:hidden w-full max-w-[600px] mt-1.5 rounded-[5px] bg-[#161311] border border-[#ede6d6]/[0.09] px-3 py-2.5 space-y-2"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                {isBotThinking && (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-[#c9964a] shrink-0" />
+                )}
+                <span className="text-xs font-medium text-[#ede6d6] truncate">
+                  {statusBanner
+                    ? statusBanner.text
+                    : !isLiveHead
+                      ? 'Viewing earlier move'
+                      : mode === 'bot'
+                        ? isBotThinking
+                          ? `Stockfish (${targetElo}) is thinking...`
+                          : getFenTurn(headFen) === userSide
+                            ? 'Your turn to move'
+                            : 'Waiting for reply...'
+                        : `${getFenTurn(headFen) === 'w' ? 'White' : 'Black'} to move`}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-1 shrink-0">
+                {!isLiveHead ? (
+                  <button
+                    type="button"
+                    onClick={() => setViewIndex(null)}
+                    className="min-h-[36px] px-2.5 rounded-[4px] bg-[#c9964a] text-xs font-semibold text-[#14110e] cursor-pointer"
+                  >
+                    Live
+                  </button>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      disabled={effectiveIndex === 0}
+                      onClick={() => goToTimelinePly(effectiveIndex - 1)}
+                      aria-label="Previous move"
+                      className="w-9 h-9 rounded-[4px] bg-[#1c1815] border border-[#ede6d6]/[0.09] disabled:opacity-35 flex items-center justify-center text-[#a89f91]"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isLiveHead}
+                      onClick={() => goToTimelinePly(effectiveIndex + 1)}
+                      aria-label="Next move"
+                      className="w-9 h-9 rounded-[4px] bg-[#1c1815] border border-[#ede6d6]/[0.09] disabled:opacity-35 flex items-center justify-center text-[#a89f91]"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-4 gap-1.5">
+              <button
+                type="button"
+                disabled={forkMoves.length === 0 || isBotThinking}
+                onClick={handleUndo}
+                className="min-h-[44px] rounded-[4px] bg-[#1c1815] border border-[#ede6d6]/[0.09] disabled:opacity-40 text-xs font-medium text-[#ede6d6] inline-flex items-center justify-center gap-1 cursor-pointer"
+              >
+                <Undo2 className="w-3.5 h-3.5" />
+                <span>Undo</span>
+              </button>
+
+              {mode === 'bot' ? (
+                <button
+                  type="button"
+                  disabled={
+                    headOutcome.isGameOver ||
+                    isBotThinking ||
+                    liveLines.length === 0
+                  }
+                  onClick={handleShowHint}
+                  className="min-h-[44px] rounded-[4px] bg-[#1c1815] border border-[#ede6d6]/[0.09] disabled:opacity-40 text-xs font-medium text-[#c9964a] inline-flex items-center justify-center gap-1 cursor-pointer"
+                >
+                  <Lightbulb className="w-3.5 h-3.5" />
+                  <span>Hint</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  disabled={forkMoves.length === 0}
+                  onClick={handleRestartFork}
+                  className="min-h-[44px] rounded-[4px] bg-[#1c1815] border border-[#ede6d6]/[0.09] disabled:opacity-40 text-xs font-medium text-[#ede6d6] inline-flex items-center justify-center gap-1 cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Reset</span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setFlipped((prev) => !prev)}
+                className="min-h-[44px] rounded-[4px] bg-[#1c1815] border border-[#ede6d6]/[0.09] text-xs font-medium text-[#a89f91] inline-flex items-center justify-center gap-1 cursor-pointer"
+              >
+                <FlipVertical2 className="w-3.5 h-3.5" />
+                <span>Flip</span>
+              </button>
+
+              {mode === 'bot' ? (
+                <button
+                  type="button"
+                  onClick={handleSwapSides}
+                  className="min-h-[44px] rounded-[4px] bg-[#1c1815] border border-[#ede6d6]/[0.09] text-xs font-medium text-[#a89f91] inline-flex items-center justify-center gap-1 cursor-pointer"
+                >
+                  <ArrowLeftRight className="w-3.5 h-3.5 text-[#c9964a]" />
+                  <span>Swap</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setShowMobileSetup(true)}
+                  className="min-h-[44px] rounded-[4px] bg-[#1c1815] border border-[#ede6d6]/[0.09] text-xs font-medium text-[#c9964a] inline-flex items-center justify-center gap-1 cursor-pointer"
+                >
+                  <SlidersHorizontal className="w-3.5 h-3.5" />
+                  <span>Setup</span>
+                </button>
+              )}
+            </div>
+          </section>
+
+          {/* Desktop Playback & Branch Controls */}
           <div
-            className={`w-full max-w-[600px] mt-1 ${
+            className={`hidden lg:block w-full max-w-[600px] mt-1 ${
               showEval ? 'pl-8.5 sm:pl-9.5' : ''
             }`}
           >
@@ -1357,16 +1546,14 @@ const LoadedPlayFork: React.FC<LoadedPlayForkProps> = ({
               </button>
 
               {canForkViewedPosition ? (
-                <a
-                  href={recursiveForkUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title="Branch again from this position in a new tab"
+                <Link
+                  to={recursiveForkUrl}
+                  title="Branch again from this position"
                   className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[3px] bg-[#1c1815] hover:bg-[#25201b] border border-[#c9964a]/35 text-xs font-medium text-[#c9964a] transition shrink-0"
                 >
                   <GitFork className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">Branch</span>
-                </a>
+                </Link>
               ) : (
                 <button
                   type="button"
@@ -1416,7 +1603,7 @@ const LoadedPlayFork: React.FC<LoadedPlayForkProps> = ({
                   key={tab.id}
                   type="button"
                   onClick={() => setMode(tab.id)}
-                  className={`inline-flex items-center justify-center gap-1.5 py-2.5 px-3 text-xs font-medium transition cursor-pointer border-b-2 ${
+                  className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] py-2.5 px-3 text-xs font-medium transition cursor-pointer border-b-2 ${
                     active
                       ? 'text-[#ede6d6] border-[#c9964a] bg-[#161311]'
                       : 'text-[#756c60] hover:text-[#ede6d6] border-transparent'
@@ -1431,9 +1618,9 @@ const LoadedPlayFork: React.FC<LoadedPlayForkProps> = ({
             })}
           </div>
 
-          <div className="p-3.5 max-h-[calc(100vh-195px)] overflow-y-auto space-y-3">
+          <div className="p-3.5 lg:max-h-[calc(100vh-195px)] lg:overflow-y-auto space-y-3">
             {showSetup && (
-              <div className="bg-[#12100e] rounded-md border border-[#c9964a]/35 p-3 space-y-3">
+              <div className="hidden lg:block bg-[#12100e] rounded-md border border-[#c9964a]/35 p-3 space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-[#ede6d6]">
                     Setup &amp; Opening Sparring
@@ -1538,7 +1725,7 @@ const LoadedPlayFork: React.FC<LoadedPlayForkProps> = ({
                       value={setupFenInput}
                       onChange={(e) => setSetupFenInput(e.target.value)}
                       placeholder="Paste custom FEN to drill..."
-                      className="flex-1 min-w-0 px-2.5 py-1.5 rounded-[4px] bg-[#161311] border border-[#ede6d6]/[0.1] text-[11px] font-mono text-[#ede6d6] placeholder-[#756c60] focus:outline-none focus:border-[#c9964a]"
+                      className="flex-1 min-w-0 px-2.5 py-1.5 min-h-[44px] lg:min-h-0 rounded-[4px] bg-[#161311] border border-[#ede6d6]/[0.1] text-base lg:text-[11px] font-mono text-[#ede6d6] placeholder-[#756c60] focus:outline-none focus:border-[#c9964a]"
                     />
                     <button
                       type="submit"
@@ -1611,9 +1798,10 @@ const LoadedPlayFork: React.FC<LoadedPlayForkProps> = ({
                       }
                       disabled={targetElo <= 250}
                       title="Lower computer Elo by 50"
-                      className="p-1 rounded-[3px] hover:bg-[#25201b] disabled:opacity-35 text-[#a89f91] hover:text-[#ede6d6] cursor-pointer"
+                      aria-label="Lower computer Elo by 50"
+                      className="w-10 h-10 lg:w-auto lg:h-auto lg:p-1 flex items-center justify-center rounded-[3px] hover:bg-[#25201b] disabled:opacity-35 text-[#a89f91] hover:text-[#ede6d6] cursor-pointer"
                     >
-                      <Minus className="w-3 h-3" />
+                      <Minus className="w-3.5 h-3.5 lg:w-3 lg:h-3" />
                     </button>
                     <span className="px-1.5 font-mono text-xs font-medium text-[#c9964a] tabular-nums">
                       {targetElo} Elo
@@ -1625,9 +1813,10 @@ const LoadedPlayFork: React.FC<LoadedPlayForkProps> = ({
                       }
                       disabled={targetElo >= 2800}
                       title="Raise computer Elo by 50"
-                      className="p-1 rounded-[3px] hover:bg-[#25201b] disabled:opacity-35 text-[#a89f91] hover:text-[#ede6d6] cursor-pointer"
+                      aria-label="Raise computer Elo by 50"
+                      className="w-10 h-10 lg:w-auto lg:h-auto lg:p-1 flex items-center justify-center rounded-[3px] hover:bg-[#25201b] disabled:opacity-35 text-[#a89f91] hover:text-[#ede6d6] cursor-pointer"
                     >
-                      <Plus className="w-3 h-3" />
+                      <Plus className="w-3.5 h-3.5 lg:w-3 lg:h-3" />
                     </button>
                   </div>
                 </div>
@@ -1655,7 +1844,7 @@ const LoadedPlayFork: React.FC<LoadedPlayForkProps> = ({
                     type="button"
                     disabled={forkMoves.length === 0 || isBotThinking}
                     onClick={handleUndo}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[4px] bg-[#1c1815] hover:bg-[#25201b] disabled:opacity-35 text-xs font-medium text-[#ede6d6] border border-[#ede6d6]/[0.09] cursor-pointer"
+                    className="inline-flex items-center gap-1 min-h-[44px] lg:min-h-0 px-3 lg:px-2.5 py-2 lg:py-1.5 rounded-[4px] bg-[#1c1815] hover:bg-[#25201b] disabled:opacity-35 text-xs font-medium text-[#ede6d6] border border-[#ede6d6]/[0.09] cursor-pointer"
                   >
                     <Undo2 className="w-3.5 h-3.5" />
                     Undo
@@ -1666,7 +1855,7 @@ const LoadedPlayFork: React.FC<LoadedPlayForkProps> = ({
                       type="button"
                       onClick={handleShowHint}
                       disabled={liveLines.length === 0}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[4px] bg-[#1c1815] hover:bg-[#25201b] disabled:opacity-35 text-xs font-medium text-[#c9964a] border border-[#ede6d6]/[0.09] cursor-pointer"
+                      className="inline-flex items-center gap-1 min-h-[44px] lg:min-h-0 px-3 lg:px-2.5 py-2 lg:py-1.5 rounded-[4px] bg-[#1c1815] hover:bg-[#25201b] disabled:opacity-35 text-xs font-medium text-[#c9964a] border border-[#ede6d6]/[0.09] cursor-pointer"
                     >
                       <Lightbulb className="w-3.5 h-3.5" />
                       Hint
@@ -1676,7 +1865,7 @@ const LoadedPlayFork: React.FC<LoadedPlayForkProps> = ({
                   <button
                     type="button"
                     onClick={handleSwapSides}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[4px] bg-[#1c1815] hover:bg-[#25201b] text-xs font-medium text-[#a89f91] hover:text-[#ede6d6] border border-[#ede6d6]/[0.09] cursor-pointer"
+                    className="inline-flex items-center gap-1 min-h-[44px] lg:min-h-0 px-3 lg:px-2.5 py-2 lg:py-1.5 rounded-[4px] bg-[#1c1815] hover:bg-[#25201b] text-xs font-medium text-[#a89f91] hover:text-[#ede6d6] border border-[#ede6d6]/[0.09] cursor-pointer"
                   >
                     <ArrowLeftRight className="w-3.5 h-3.5 text-[#c9964a]" />
                     Swap Sides
@@ -1686,10 +1875,10 @@ const LoadedPlayFork: React.FC<LoadedPlayForkProps> = ({
                     type="button"
                     disabled={forkMoves.length === 0}
                     onClick={handleRestartFork}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[4px] bg-[#1c1815] hover:bg-[#25201b] disabled:opacity-35 text-xs font-medium text-[#a89f91] hover:text-[#ede6d6] border border-[#ede6d6]/[0.09] cursor-pointer ml-auto"
+                    className="inline-flex items-center gap-1 min-h-[44px] lg:min-h-0 px-3 lg:px-2.5 py-2 lg:py-1.5 rounded-[4px] bg-[#1c1815] hover:bg-[#25201b] disabled:opacity-35 text-xs font-medium text-[#a89f91] hover:text-[#ede6d6] border border-[#ede6d6]/[0.09] cursor-pointer ml-auto"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
-                    Reset Position
+                    Reset
                   </button>
                 </div>
               </div>
@@ -1786,7 +1975,7 @@ const LoadedPlayFork: React.FC<LoadedPlayForkProps> = ({
                                   onClick={() =>
                                     handlePlayEngineLine(line.pvUci, idx)
                                   }
-                                  className="px-1 py-0.5 rounded-[3px] hover:bg-[#c9964a]/20 hover:text-[#ede6d6] disabled:opacity-45 cursor-pointer transition"
+                                  className="min-h-[36px] lg:min-h-0 px-2 lg:px-1 py-1 lg:py-0.5 rounded-[3px] hover:bg-[#c9964a]/20 hover:text-[#ede6d6] disabled:opacity-45 cursor-pointer transition"
                                 >
                                   {san}
                                 </button>
@@ -1818,7 +2007,7 @@ const LoadedPlayFork: React.FC<LoadedPlayForkProps> = ({
                   Make a move on the board to begin this practice game.
                 </div>
               ) : (
-                <div className="max-h-[250px] overflow-y-auto divide-y divide-[#ede6d6]/[0.05]">
+                <div className="lg:max-h-[250px] lg:overflow-y-auto divide-y divide-[#ede6d6]/[0.05]">
                   {timelineRows.map((row) => (
                     <div
                       key={row.moveNumber}
@@ -1843,7 +2032,7 @@ const LoadedPlayFork: React.FC<LoadedPlayForkProps> = ({
                             ref={isActive ? activeMoveRef : undefined}
                             type="button"
                             onClick={() => goToTimelinePly(cell.index)}
-                            className={`flex items-center justify-between gap-1 px-2.5 py-1.5 text-left transition cursor-pointer ${
+                            className={`flex items-center justify-between gap-1 px-2.5 min-h-[40px] lg:min-h-0 py-2 lg:py-1.5 text-left transition cursor-pointer ${
                               isActive
                                 ? 'bg-[#c9964a]/20 text-[#ede6d6] font-semibold'
                                 : cell.isForkMove
@@ -1873,7 +2062,7 @@ const LoadedPlayFork: React.FC<LoadedPlayForkProps> = ({
                 type="button"
                 disabled={timelineItems.length === 0 || isSaving}
                 onClick={handleSaveAndReviewFork}
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[4px] bg-[#c9964a] hover:bg-[#d9aa63] disabled:opacity-45 text-xs font-semibold text-[#14110e] cursor-pointer transition"
+                className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[4px] bg-[#c9964a] hover:bg-[#d9aa63] disabled:opacity-45 text-xs font-semibold text-[#14110e] cursor-pointer transition"
               >
                 {isSaving ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -1892,7 +2081,7 @@ const LoadedPlayFork: React.FC<LoadedPlayForkProps> = ({
               <button
                 type="button"
                 onClick={() => setShowCoachPanel((prev) => !prev)}
-                className="w-full flex items-center justify-between px-3 py-2 rounded-[4px] bg-[#12100e] hover:bg-[#1c1815] border border-[#ede6d6]/[0.09] text-xs font-medium text-[#ede6d6] cursor-pointer transition"
+                className="w-full min-h-[44px] flex items-center justify-between px-3 py-2 rounded-[4px] bg-[#12100e] hover:bg-[#1c1815] border border-[#ede6d6]/[0.09] text-xs font-medium text-[#ede6d6] cursor-pointer transition"
               >
                 <span className="inline-flex items-center gap-2">
                   <MessageCircle className="w-4 h-4 text-[#c9964a]" />
@@ -1936,6 +2125,276 @@ const LoadedPlayFork: React.FC<LoadedPlayForkProps> = ({
           </div>
         </aside>
       </main>
+
+      {/* Mobile Setup & Opening Sparring Bottom Sheet */}
+      <MobileBottomSheet
+        open={showMobileSetup}
+        onClose={() => setShowMobileSetup(false)}
+        title="Setup & Opening Sparring"
+      >
+        <div className="space-y-1.5">
+          <span className="block font-mono text-[10px] uppercase tracking-wider text-[#756c60]">
+            Mode
+          </span>
+          <div className="grid grid-cols-2 gap-1.5">
+            {(
+              [
+                { id: 'bot', label: 'Play vs Computer' },
+                { id: 'sandbox', label: 'Free Board' },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setMode(opt.id)}
+                className={`min-h-[44px] rounded-[4px] border text-xs font-medium cursor-pointer ${
+                  mode === opt.id
+                    ? 'bg-[#c9964a] border-[#c9964a] text-[#14110e] font-semibold'
+                    : 'bg-[#1c1815] border-[#ede6d6]/[0.09] text-[#ede6d6]'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="space-y-1.5">
+          <span className="block font-mono text-[10px] uppercase tracking-wider text-[#756c60]">
+            Your Side
+          </span>
+          <div className="grid grid-cols-2 gap-1.5">
+            {(
+              [
+                { id: 'w', label: 'Play White' },
+                { id: 'b', label: 'Play Black' },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => {
+                  setUserSide(opt.id);
+                  setFlipped(opt.id === 'b');
+                }}
+                className={`min-h-[44px] rounded-[4px] border text-xs font-medium cursor-pointer ${
+                  userSide === opt.id
+                    ? 'bg-[#c9964a]/20 border-[#c9964a]/55 text-[#ede6d6]'
+                    : 'bg-[#1c1815] border-[#ede6d6]/[0.09] text-[#a89f91]'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="space-y-1.5">
+          <span className="block font-mono text-[10px] uppercase tracking-wider text-[#756c60]">
+            Computer Strength ({targetElo} Elo)
+          </span>
+          <div className="grid grid-cols-3 gap-1.5">
+            {ELO_PRESETS.map((preset) => (
+              <button
+                key={preset.elo}
+                type="button"
+                onClick={() => setTargetElo(preset.elo)}
+                className={`min-h-[40px] px-2 rounded-[4px] border font-mono text-[11px] tabular-nums cursor-pointer ${
+                  targetElo === preset.elo
+                    ? 'bg-[#c9964a]/20 border-[#c9964a]/50 text-[#ede6d6]'
+                    : 'bg-[#1c1815] border-[#ede6d6]/[0.09] text-[#a89f91]'
+                }`}
+              >
+                {preset.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="space-y-1.5">
+          <span className="block font-mono text-[10px] uppercase tracking-wider text-[#756c60]">
+            Spar an Opening
+          </span>
+          <div className="flex flex-wrap gap-1.5">
+            {SPARRING_OPENINGS.map((op) => {
+              const active =
+                op.lineUci.join(',') === forkMoves.map((m) => m.uci).join(',');
+              return (
+                <button
+                  key={op.name}
+                  type="button"
+                  onClick={() => {
+                    setShowMobileSetup(false);
+                    navigate(
+                      buildForkPlayUrl({
+                        lineUci: op.lineUci,
+                        side: userSide,
+                        elo: targetElo,
+                        mode,
+                      }),
+                    );
+                  }}
+                  className={`min-h-[40px] px-3 rounded-[4px] border text-xs font-medium cursor-pointer ${
+                    active
+                      ? 'bg-[#c9964a]/20 border-[#c9964a]/50 text-[#ede6d6]'
+                      : 'bg-[#1c1815] border-[#ede6d6]/[0.09] text-[#a89f91]'
+                  }`}
+                >
+                  {op.name}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <form
+          onSubmit={(e) => {
+            handleLoadSetupFen(e);
+            setShowMobileSetup(false);
+          }}
+          className="space-y-2 pt-2 border-t border-[#ede6d6]/[0.08]"
+        >
+          <span className="block font-mono text-[10px] uppercase tracking-wider text-[#756c60]">
+            Custom FEN Position
+          </span>
+          <input
+            type="text"
+            value={setupFenInput}
+            onChange={(e) => setSetupFenInput(e.target.value)}
+            placeholder="Paste custom FEN to drill..."
+            className="w-full min-h-[44px] px-3 py-2 rounded-[4px] bg-[#12100e] border border-[#ede6d6]/[0.1] text-base font-mono text-[#ede6d6] placeholder-[#756c60] focus:outline-none focus:border-[#c9964a]"
+          />
+          {setupFenError && (
+            <p className="text-xs text-[#e79d92]">{setupFenError}</p>
+          )}
+          <button
+            type="submit"
+            disabled={!setupFenInput.trim()}
+            className="w-full min-h-[44px] rounded-[4px] bg-[#c9964a] disabled:opacity-40 text-xs font-semibold text-[#14110e] cursor-pointer"
+          >
+            Load FEN
+          </button>
+        </form>
+      </MobileBottomSheet>
+
+      {/* Mobile Practice Options Bottom Sheet */}
+      <MobileBottomSheet
+        open={showMobileOptions}
+        onClose={() => setShowMobileOptions(false)}
+        title="Board & Export Options"
+      >
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={toggleShowThreats}
+            className={`min-h-[44px] px-3 rounded-[4px] border text-xs font-medium inline-flex items-center justify-center gap-2 cursor-pointer ${
+              showThreats
+                ? 'bg-[#c85a4a]/15 border-[#c85a4a]/45 text-[#e79d92]'
+                : 'bg-[#1c1815] border-[#ede6d6]/[0.09] text-[#ede6d6]'
+            }`}
+          >
+            <ShieldAlert className="w-4 h-4" />
+            <span>Threats: {showThreats ? 'On' : 'Off'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowEval((prev) => !prev)}
+            className={`min-h-[44px] px-3 rounded-[4px] border text-xs font-medium inline-flex items-center justify-center gap-2 cursor-pointer ${
+              showEval
+                ? 'bg-[#c9964a]/15 border-[#c9964a]/45 text-[#ede6d6]'
+                : 'bg-[#1c1815] border-[#ede6d6]/[0.09] text-[#a89f91]'
+            }`}
+          >
+            {showEval ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+            <span>Eval Bar: {showEval ? 'On' : 'Off'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleMute}
+            className="min-h-[44px] px-3 rounded-[4px] bg-[#1c1815] border border-[#ede6d6]/[0.09] text-xs font-medium text-[#ede6d6] inline-flex items-center justify-center gap-2 cursor-pointer"
+          >
+            {muted ? (
+              <VolumeX className="w-4 h-4 text-[#756c60]" />
+            ) : (
+              <Volume2 className="w-4 h-4 text-[#c9964a]" />
+            )}
+            <span>Sound: {muted ? 'Off' : 'On'}</span>
+          </button>
+
+          {canForkViewedPosition && (
+            <Link
+              to={recursiveForkUrl}
+              onClick={() => setShowMobileOptions(false)}
+              className="min-h-[44px] px-3 rounded-[4px] bg-[#1c1815] border border-[#c9964a]/40 text-xs font-medium text-[#c9964a] inline-flex items-center justify-center gap-2"
+            >
+              <GitFork className="w-4 h-4" />
+              <span>Branch Line</span>
+            </Link>
+          )}
+        </div>
+
+        <div className="space-y-1.5">
+          <span className="block font-mono text-[10px] uppercase tracking-wider text-[#756c60]">
+            Board Style
+          </span>
+          <div className="grid grid-cols-2 gap-1.5">
+            {(Object.keys(BOARD_THEMES) as BoardThemeId[]).map((id) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setBoardTheme(id)}
+                className={`min-h-[44px] px-3 rounded-[4px] border text-xs font-medium cursor-pointer ${
+                  boardTheme === id
+                    ? 'bg-[#c9964a]/20 border-[#c9964a]/50 text-[#ede6d6]'
+                    : 'bg-[#1c1815] border-[#ede6d6]/[0.09] text-[#a89f91]'
+                }`}
+              >
+                {BOARD_THEMES[id].name}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#ede6d6]/[0.08]">
+          <button
+            type="button"
+            onClick={() => {
+              handleCopyFen();
+              setShowMobileOptions(false);
+            }}
+            className="min-h-[44px] rounded-[4px] bg-[#1c1815] border border-[#ede6d6]/[0.09] text-xs font-medium text-[#ede6d6] inline-flex items-center justify-center gap-1 cursor-pointer"
+          >
+            <Copy className="w-3.5 h-3.5" />
+            <span>{copiedFen ? 'Copied' : 'FEN'}</span>
+          </button>
+          <button
+            type="button"
+            disabled={timelineItems.length === 0}
+            onClick={() => {
+              handleCopyPgn();
+              setShowMobileOptions(false);
+            }}
+            className="min-h-[44px] rounded-[4px] bg-[#1c1815] disabled:opacity-40 border border-[#ede6d6]/[0.09] text-xs font-medium text-[#ede6d6] inline-flex items-center justify-center gap-1 cursor-pointer"
+          >
+            <Copy className="w-3.5 h-3.5" />
+            <span>{copiedPgn ? 'Copied' : 'PGN'}</span>
+          </button>
+          <button
+            type="button"
+            disabled={timelineItems.length === 0}
+            onClick={() => {
+              handleDownloadPgn();
+              setShowMobileOptions(false);
+            }}
+            className="min-h-[44px] rounded-[4px] bg-[#1c1815] disabled:opacity-40 border border-[#ede6d6]/[0.09] text-xs font-medium text-[#ede6d6] inline-flex items-center justify-center gap-1 cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>.pgn</span>
+          </button>
+        </div>
+      </MobileBottomSheet>
     </div>
   );
 };

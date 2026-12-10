@@ -81,11 +81,14 @@ export const EvalGraph: React.FC<EvalGraphProps> = ({
 
   const handlePointer = (e: React.PointerEvent<SVGSVGElement>) => {
     if (moves.length === 0) return;
+    if (e.type === 'pointerdown') {
+      (e.currentTarget as SVGSVGElement).setPointerCapture?.(e.pointerId);
+    }
     const rect = e.currentTarget.getBoundingClientRect();
     const relX = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
     const idx = Math.round(relX * moves.length);
     setHoverIdx(idx);
-    if (e.buttons === 1 || e.type === 'pointerdown') {
+    if (e.buttons === 1 || e.type === 'pointerdown' || e.pointerType === 'touch') {
       onSelectPly(idx);
     }
   };
@@ -110,8 +113,10 @@ export const EvalGraph: React.FC<EvalGraphProps> = ({
         preserveAspectRatio="none"
         onPointerDown={handlePointer}
         onPointerMove={handlePointer}
+        onPointerUp={() => setHoverIdx(null)}
+        onPointerCancel={() => setHoverIdx(null)}
         onPointerLeave={() => setHoverIdx(null)}
-        className="w-full h-24 rounded-[4px] bg-[#12100e] border border-[#ede6d6]/[0.06] cursor-pointer block overflow-visible"
+        className="w-full h-24 rounded-[4px] bg-[#12100e] border border-[#ede6d6]/[0.06] cursor-pointer block overflow-visible touch-none"
       >
         {/* White advantage fill */}
         <path d={areaPath} fill="#ede6d6" fillOpacity="0.82" />

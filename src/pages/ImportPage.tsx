@@ -210,12 +210,12 @@ export const ImportPage: React.FC = () => {
   const activeSyncUser = handleInput.trim() || userHandle;
 
   return (
-    <main className="max-w-[1080px] w-full mx-auto px-4 sm:px-8 py-6 sm:py-8 space-y-6">
-      <header className="border-b border-[#ede6d6]/[0.09] pb-5 space-y-1.5">
+    <main className="max-w-[1080px] w-full mx-auto px-4 sm:px-8 py-4 sm:py-8 space-y-5 sm:space-y-6">
+      <header className="border-b border-[#ede6d6]/[0.09] pb-4 sm:pb-5 space-y-1.5">
         <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#c9964a]">
           PGN · ARCHIVES · FEN
         </div>
-        <h1 className="font-serif text-3xl sm:text-4xl font-medium tracking-[-0.02em] text-[#ede6d6]">
+        <h1 className="font-serif text-2xl sm:text-4xl font-medium tracking-[-0.02em] text-[#ede6d6]">
           Import &amp; Sync Games
         </h1>
         <p className="text-sm text-[#a89f91]">
@@ -223,17 +223,17 @@ export const ImportPage: React.FC = () => {
         </p>
       </header>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-8 items-start">
         <form
           onSubmit={handleSubmit}
-          className="bg-[#161311] rounded-md border border-[#ede6d6]/[0.09] p-5 space-y-4"
+          className="bg-[#161311] rounded-md border border-[#ede6d6]/[0.09] p-4 sm:p-5 space-y-4"
         >
           <div className="flex items-center justify-between gap-2 flex-wrap border-b border-[#ede6d6]/[0.07] pb-3">
             <h2 className="font-serif text-xl font-medium text-[#ede6d6]">
               Import &amp; Analyze PGN
             </h2>
             <div className="flex items-center gap-2">
-              <label className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[4px] bg-[#1c1815] hover:bg-[#25201b] text-xs font-medium text-[#ede6d6] border border-[#ede6d6]/[0.1] cursor-pointer">
+              <label className="inline-flex items-center gap-1 min-h-[44px] sm:min-h-0 px-3 sm:px-2.5 py-2 sm:py-1.5 rounded-[4px] bg-[#1c1815] hover:bg-[#25201b] text-xs font-medium text-[#ede6d6] border border-[#ede6d6]/[0.1] cursor-pointer">
                 <FileUp className="w-3.5 h-3.5 text-[#a89f91]" />
                 Upload .pgn
                 <input
@@ -249,7 +249,7 @@ export const ImportPage: React.FC = () => {
                   setPgnText(DEFAULT_GAME_PGN);
                   navigate(buildGameReviewUrl(defaultGameId));
                 }}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[4px] bg-[#1c1815] hover:bg-[#25201b] text-xs font-medium text-[#a89f91] hover:text-[#ede6d6] border border-[#ede6d6]/[0.1] cursor-pointer"
+                className="inline-flex items-center gap-1 min-h-[44px] sm:min-h-0 px-3 sm:px-2.5 py-2 sm:py-1.5 rounded-[4px] bg-[#1c1815] hover:bg-[#25201b] text-xs font-medium text-[#a89f91] hover:text-[#ede6d6] border border-[#ede6d6]/[0.1] cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 Opera Game
@@ -257,30 +257,41 @@ export const ImportPage: React.FC = () => {
             </div>
           </div>
 
-          <div>
+          <div className="hidden md:block">
             <label className="block font-mono text-[10px] uppercase tracking-wider text-[#a89f91] mb-1">
-              Your Player Username (optional — used to auto-save &amp; orient board)
+              Your Username (optional — used for archive sync &amp; board side)
             </label>
             <input
               type="text"
               value={handleInput}
               onChange={(e) => setHandleInput(e.target.value)}
               placeholder="e.g. your Chess.com or Lichess handle"
-              className="w-full px-3 py-2 rounded-[4px] bg-[#12100e] border border-[#ede6d6]/[0.1] text-sm text-[#ede6d6] placeholder-[#756c60] focus:outline-none focus:border-[#c9964a]"
+              className="w-full min-h-[44px] sm:min-h-0 px-3 py-2 rounded-[4px] bg-[#12100e] border border-[#ede6d6]/[0.1] text-base sm:text-sm text-[#ede6d6] placeholder-[#756c60] focus:outline-none focus:border-[#c9964a]"
             />
           </div>
 
           <div>
-            <label className="block font-mono text-[10px] uppercase tracking-wider text-[#a89f91] mb-1">
-              PGN Text
-            </label>
+            <div className="flex items-center justify-between gap-2 mb-1">
+              <label className="block font-mono text-[10px] uppercase tracking-wider text-[#a89f91]">
+                PGN Text
+              </label>
+              {pgnText && (
+                <button
+                  type="button"
+                  onClick={() => setPgnText('')}
+                  className="min-h-[36px] sm:min-h-0 px-2 text-xs text-[#a89f91] hover:text-[#ede6d6] cursor-pointer"
+                >
+                  Clear PGN
+                </button>
+              )}
+            </div>
             <textarea
               value={pgnText}
               onChange={(e) => setPgnText(e.target.value)}
-              rows={11}
+              rows={6}
               spellCheck={false}
               placeholder="Paste any standard chess PGN here..."
-              className="w-full px-3 py-2 rounded-[4px] bg-[#12100e] border border-[#ede6d6]/[0.1] text-xs font-mono text-[#ede6d6] placeholder-[#756c60] focus:outline-none focus:border-[#c9964a]"
+              className="w-full min-h-[140px] sm:min-h-[220px] px-3 py-2 rounded-[4px] bg-[#12100e] border border-[#ede6d6]/[0.1] text-base sm:text-xs font-mono text-[#ede6d6] placeholder-[#756c60] focus:outline-none focus:border-[#c9964a]"
             />
           </div>
 
@@ -293,12 +304,12 @@ export const ImportPage: React.FC = () => {
           {multiImportMsg && (
             <div className="flex items-center justify-between gap-2 text-xs text-[#c5d9b8] bg-[#7fa36b]/15 border border-[#7fa36b]/35 rounded-[4px] px-3 py-2">
               <span className="inline-flex items-center gap-1.5 font-medium">
-                <CheckCircle2 className="w-4 h-4 text-[#7fa36b]" />
+                <CheckCircle2 className="w-4 h-4 text-[#7fa36b] shrink-0" />
                 {multiImportMsg}
               </span>
               <Link
                 to="/games"
-                className="px-2.5 py-1 rounded-[4px] bg-[#c9964a] text-[#14110e] font-semibold shrink-0"
+                className="min-h-[40px] sm:min-h-0 inline-flex items-center px-3 sm:px-2.5 py-2 sm:py-1 rounded-[4px] bg-[#c9964a] text-[#14110e] font-semibold shrink-0"
               >
                 Open Archive
               </Link>
@@ -307,15 +318,15 @@ export const ImportPage: React.FC = () => {
 
           <button
             type="submit"
-            className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-[4px] bg-[#c9964a] hover:bg-[#d9aa63] text-[#14110e] font-semibold text-sm transition cursor-pointer"
+            className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 py-2.5 rounded-[4px] bg-[#c9964a] hover:bg-[#d9aa63] text-[#14110e] font-semibold text-sm transition cursor-pointer"
           >
             <Play className="w-4 h-4 fill-current" />
             Open &amp; Analyze Game
           </button>
         </form>
 
-        <div className="space-y-6">
-          <section className="bg-[#161311] rounded-md border border-[#ede6d6]/[0.09] p-5 space-y-3">
+        <div className="space-y-5 sm:space-y-6 order-first md:order-none">
+          <section className="bg-[#161311] rounded-md border border-[#ede6d6]/[0.09] p-4 sm:p-5 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Globe className="w-4 h-4 text-[#c9964a]" />
@@ -328,15 +339,26 @@ export const ImportPage: React.FC = () => {
               </span>
             </div>
             <p className="text-xs text-[#a89f91] leading-relaxed">
-              Enter your username on the left and fetch your recent public games from Chess.com or Lichess.
+              Enter your public Chess.com or Lichess username to sync games to this device.
             </p>
+
+            <div className="md:hidden">
+              <input
+                type="text"
+                aria-label="Chess.com or Lichess username"
+                value={handleInput}
+                onChange={(e) => setHandleInput(e.target.value)}
+                placeholder="e.g. your Chess.com or Lichess handle"
+                className="w-full min-h-[44px] px-3 py-2.5 rounded-[4px] bg-[#12100e] border border-[#ede6d6]/[0.1] text-base text-[#ede6d6] placeholder-[#756c60] focus:outline-none focus:border-[#c9964a]"
+              />
+            </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <button
                 type="button"
                 disabled={isSyncing || !activeSyncUser}
                 onClick={() => syncChessCom(activeSyncUser)}
-                className="inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-[4px] bg-[#c9964a] hover:bg-[#d9aa63] disabled:opacity-45 text-xs font-semibold text-[#14110e] cursor-pointer transition"
+                className="min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-[4px] bg-[#c9964a] hover:bg-[#d9aa63] disabled:opacity-45 text-xs font-semibold text-[#14110e] cursor-pointer transition"
               >
                 <RefreshCw
                   className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`}
@@ -348,7 +370,7 @@ export const ImportPage: React.FC = () => {
                 type="button"
                 disabled={isSyncing || !activeSyncUser}
                 onClick={() => syncLichess(activeSyncUser)}
-                className="inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-[4px] bg-[#1c1815] hover:bg-[#25201b] disabled:opacity-45 text-xs font-medium text-[#ede6d6] border border-[#ede6d6]/[0.1] cursor-pointer transition"
+                className="min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-[4px] bg-[#1c1815] hover:bg-[#25201b] disabled:opacity-45 text-xs font-medium text-[#ede6d6] border border-[#ede6d6]/[0.1] cursor-pointer transition"
               >
                 <RefreshCw
                   className={`w-3.5 h-3.5 text-[#a89f91] ${isSyncing ? 'animate-spin' : ''}`}
@@ -359,7 +381,7 @@ export const ImportPage: React.FC = () => {
 
             {!activeSyncUser && (
               <p className="text-[11px] text-[#756c60]">
-                Enter a username in the field on the left to enable platform sync.
+                Enter a username above or in the field to enable platform sync.
               </p>
             )}
 
@@ -370,7 +392,7 @@ export const ImportPage: React.FC = () => {
             )}
           </section>
 
-          <section className="bg-[#161311] rounded-md border border-[#ede6d6]/[0.09] p-5 space-y-3">
+          <section className="bg-[#161311] rounded-md border border-[#ede6d6]/[0.09] p-4 sm:p-5 space-y-3">
             <h2 className="font-serif text-lg font-medium text-[#ede6d6]">
               Library Backup{' '}
               <span className="font-mono text-xs text-[#756c60] ml-1">
@@ -389,12 +411,12 @@ export const ImportPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleExportLibrary}
-                className="inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-[4px] bg-[#1c1815] hover:bg-[#25201b] text-xs font-medium text-[#ede6d6] border border-[#ede6d6]/[0.1] cursor-pointer"
+                className="min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 py-2.5 sm:py-2 px-3 rounded-[4px] bg-[#1c1815] hover:bg-[#25201b] text-xs font-medium text-[#ede6d6] border border-[#ede6d6]/[0.1] cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
                 Export JSON
               </button>
-              <label className="inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-[4px] bg-[#1c1815] hover:bg-[#25201b] text-xs font-medium text-[#ede6d6] border border-[#ede6d6]/[0.1] cursor-pointer">
+              <label className="min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 py-2.5 sm:py-2 px-3 rounded-[4px] bg-[#1c1815] hover:bg-[#25201b] text-xs font-medium text-[#ede6d6] border border-[#ede6d6]/[0.1] cursor-pointer">
                 <Upload className="w-3.5 h-3.5" />
                 Import JSON
                 <input
@@ -407,7 +429,7 @@ export const ImportPage: React.FC = () => {
             </div>
           </section>
 
-          <section className="bg-[#161311] rounded-md border border-[#ede6d6]/[0.09] p-5 space-y-3">
+          <section className="bg-[#161311] rounded-md border border-[#ede6d6]/[0.09] p-4 sm:p-5 space-y-3">
             <div className="flex items-center gap-2">
               <Swords className="w-4 h-4 text-[#c9964a]" />
               <h2 className="font-serif text-lg font-medium text-[#ede6d6]">
@@ -417,18 +439,18 @@ export const ImportPage: React.FC = () => {
             <p className="text-xs text-[#a89f91]">
               Paste any FEN position to practice against the computer or explore lines freely.
             </p>
-            <form onSubmit={handleOpenFenInPlay} className="flex gap-2">
+            <form onSubmit={handleOpenFenInPlay} className="flex flex-col sm:flex-row gap-2.5 sm:gap-2">
               <input
                 type="text"
                 value={fenInput}
                 onChange={(e) => setFenInput(e.target.value)}
                 placeholder="rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1"
-                className="flex-1 min-w-0 px-3 py-2 rounded-[4px] bg-[#12100e] border border-[#ede6d6]/[0.1] text-xs font-mono text-[#ede6d6] placeholder-[#756c60] focus:outline-none focus:border-[#c9964a]"
+                className="flex-1 min-w-0 min-h-[44px] sm:min-h-0 px-3 py-2 rounded-[4px] bg-[#12100e] border border-[#ede6d6]/[0.1] text-base sm:text-xs font-mono text-[#ede6d6] placeholder-[#756c60] focus:outline-none focus:border-[#c9964a]"
               />
               <button
                 type="submit"
                 disabled={!fenInput.trim()}
-                className="px-3.5 py-2 rounded-[4px] bg-[#c9964a] hover:bg-[#d9aa63] disabled:opacity-45 text-xs font-semibold text-[#14110e] cursor-pointer shrink-0"
+                className="w-full sm:w-auto min-h-[44px] sm:min-h-0 px-3.5 py-2.5 sm:py-2 rounded-[4px] bg-[#c9964a] hover:bg-[#d9aa63] disabled:opacity-45 text-sm sm:text-xs font-semibold text-[#14110e] cursor-pointer shrink-0"
               >
                 Open in Play
               </button>

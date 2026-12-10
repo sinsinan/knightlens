@@ -14,12 +14,14 @@ import {
   Loader2,
   Plus,
   RotateCcw,
+  SlidersHorizontal,
   Square,
   Trash2,
   XCircle,
 } from 'lucide-react';
 import { AgentCoachPanel } from '../components/AgentCoachPanel';
 import { BOARD_THEMES, ChessBoard } from '../components/ChessBoard';
+import { MobileBottomSheet } from '../components/MobileBottomSheet';
 import { PlayerBar } from '../components/PlayerBar';
 import { useGameVault } from '../context/GameVaultContext';
 import { STARTER_PUZZLES } from '../data/starterPuzzles';
@@ -140,6 +142,7 @@ export const PuzzlesPage: React.FC = () => {
 
   // Custom FEN puzzle creator state
   const [showFenCreator, setShowFenCreator] = useState(false);
+  const [showMobileTools, setShowMobileTools] = useState(false);
   const [customFenInput, setCustomFenInput] = useState('');
   const [isVerifyingFen, setIsVerifyingFen] = useState(false);
   const [fenCreatorError, setFenCreatorError] = useState<string | null>(null);
@@ -624,9 +627,48 @@ export const PuzzlesPage: React.FC = () => {
   );
 
   return (
-    <main className="max-w-[1160px] w-full mx-auto px-4 sm:px-8 py-6 sm:py-8 space-y-5">
-      {/* Open Editorial Header */}
-      <header className="border-b border-[#ede6d6]/[0.09] pb-5 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
+    <main className="max-w-[1160px] w-full mx-auto px-2 sm:px-6 lg:px-8 py-2 lg:py-8 space-y-2.5 lg:space-y-5">
+      {/* Compact Mobile Puzzle Bar */}
+      <div className="lg:hidden border-b border-[#ede6d6]/[0.09] pb-2 flex items-center justify-between gap-2">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[#c9964a]">
+            <span>
+              {solvedCount}/{allPuzzles.length} Solved
+            </span>
+            {streak > 0 && (
+              <span className="inline-flex items-center gap-0.5 text-[#d18a3b]">
+                <Flame className="w-3 h-3" />
+                {streak}
+              </span>
+            )}
+          </div>
+          <div className="text-[14px] font-serif font-medium text-[#ede6d6] truncate">
+            {activePuzzle.title}
+          </div>
+        </div>
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => setFlipped((f) => !f)}
+            aria-label="Flip board"
+            className="inline-flex items-center justify-center w-11 h-11 rounded-[4px] bg-[#161311] border border-[#ede6d6]/[0.09] text-[#a89f91] cursor-pointer"
+          >
+            <FlipVertical2 className="w-4.5 h-4.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowMobileTools(true)}
+            className="inline-flex items-center gap-1.5 h-11 px-3 rounded-[4px] bg-[#161311] border border-[#ede6d6]/[0.09] text-xs font-medium text-[#ede6d6] cursor-pointer"
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5 text-[#c9964a]" />
+            <span>Tools</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Desktop Open Editorial Header */}
+      <header className="hidden lg:flex border-b border-[#ede6d6]/[0.09] pb-5 flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
         <div className="space-y-1.5">
           <div className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.18em] text-[#c9964a]">
             <span>{solvedCount}/{allPuzzles.length} SOLVED</span>
@@ -737,12 +779,12 @@ export const PuzzlesPage: React.FC = () => {
               value={customFenInput}
               onChange={(e) => setCustomFenInput(e.target.value)}
               placeholder="Paste FEN position..."
-              className="flex-1 px-3 py-2 rounded-[4px] bg-[#12100e] border border-[#ede6d6]/[0.1] text-xs font-mono text-[#ede6d6] focus:outline-none focus:border-[#c9964a]"
+              className="flex-1 min-h-[44px] lg:min-h-0 px-3 py-2 rounded-[4px] bg-[#12100e] border border-[#ede6d6]/[0.1] text-base lg:text-xs font-mono text-[#ede6d6] focus:outline-none focus:border-[#c9964a]"
             />
             <button
               type="submit"
               disabled={!customFenInput.trim() || isVerifyingFen}
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-[4px] bg-[#c9964a] hover:bg-[#d9aa63] disabled:opacity-45 text-xs font-semibold text-[#14110e] cursor-pointer transition shrink-0"
+              className="min-h-[44px] lg:min-h-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-[4px] bg-[#c9964a] hover:bg-[#d9aa63] disabled:opacity-45 text-xs font-semibold text-[#14110e] cursor-pointer transition shrink-0"
             >
               {isVerifyingFen ? (
                 <>
@@ -820,7 +862,99 @@ export const PuzzlesPage: React.FC = () => {
             <PlayerBar {...getPuzzlePlayerProps(bottomColor)} />
           </div>
 
-          <div className="w-full max-w-[580px] mt-1 flex items-center justify-between gap-2 bg-[#161311] rounded-[4px] border border-[#ede6d6]/[0.09] px-3 py-2">
+          {/* Mobile Above-the-Fold Puzzle Feedback & Quick Actions */}
+          <section
+            aria-label="Puzzle status and controls"
+            className="lg:hidden w-full max-w-[580px] mt-1.5 rounded-[5px] bg-[#161311] border border-[#ede6d6]/[0.09] px-3 py-2.5 space-y-2"
+          >
+            {solveState === 'solved' ? (
+              <div className="flex items-start gap-2 rounded-[4px] bg-[#7fa36b]/15 border border-[#7fa36b]/35 px-2.5 py-2 text-xs text-[#c5d9b8]">
+                <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-[#7fa36b]" />
+                <div className="min-w-0">
+                  <div className="font-semibold text-[#ede6d6]">Puzzle Solved!</div>
+                  <div className="text-[#a89f91] line-clamp-2">
+                    {activePuzzle.explanation ||
+                      `Solution: ${activePuzzle.solutionSan.join(' ')}`}
+                  </div>
+                </div>
+              </div>
+            ) : solveState === 'wrong' ? (
+              <div className="flex items-center gap-2 rounded-[4px] bg-[#c85a4a]/15 border border-[#c85a4a]/35 px-2.5 py-2 text-xs text-[#e79d92]">
+                <XCircle className="w-4 h-4 shrink-0 text-[#c85a4a]" />
+                <span>
+                  <strong className="font-mono">{wrongSan}</strong> isn&apos;t best — try again
+                </span>
+              </div>
+            ) : solveState === 'opponent_turn' ? (
+              <div className="flex items-center gap-2 rounded-[4px] bg-[#c9964a]/15 border border-[#c9964a]/35 px-2.5 py-2 text-xs text-[#ede6d6]">
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#c9964a] shrink-0" />
+                <span>Good move! Playing opponent reply...</span>
+              </div>
+            ) : solveState === 'revealed' ? (
+              <div className="rounded-[4px] bg-[#12100e] border border-[#ede6d6]/[0.09] px-2.5 py-2 text-xs text-[#ede6d6]">
+                <span className="font-semibold">Solution: </span>
+                <code className="font-mono text-[#c9964a]">
+                  {activePuzzle.solutionSan.join(' ')}
+                </code>
+              </div>
+            ) : showPieceHint ? (
+              <div className="rounded-[4px] bg-[#d18a3b]/15 border border-[#d18a3b]/35 px-2.5 py-2 text-xs text-[#e8b474]">
+                {activePuzzle.hintText} (Highlighted on board)
+              </div>
+            ) : (
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span className="font-semibold text-[#ede6d6]">
+                  {activePuzzle.solverColor === 'w' ? 'White' : 'Black'} to move
+                  <span className="text-[#a89f91] font-normal ml-1.5">
+                    · {Math.ceil(activePuzzle.solutionUci.length / 2)} move
+                    {Math.ceil(activePuzzle.solutionUci.length / 2) > 1 ? 's' : ''} to solve
+                  </span>
+                </span>
+                <span className="font-mono text-[10.5px] text-[#c9964a] shrink-0">
+                  Rating {activePuzzle.rating}
+                </span>
+              </div>
+            )}
+
+            <div className="grid grid-cols-4 gap-1.5">
+              <button
+                type="button"
+                disabled={solveState === 'solved' || solveState === 'revealed'}
+                onClick={() => setShowPieceHint(true)}
+                className="min-h-[44px] rounded-[4px] bg-[#1c1815] border border-[#ede6d6]/[0.09] disabled:opacity-40 text-xs font-medium text-[#c9964a] inline-flex items-center justify-center gap-1 cursor-pointer"
+              >
+                <Lightbulb className="w-3.5 h-3.5" />
+                <span>Hint</span>
+              </button>
+              <button
+                type="button"
+                disabled={solveState === 'solved' || solveState === 'revealed'}
+                onClick={handleShowSolution}
+                className="min-h-[44px] rounded-[4px] bg-[#1c1815] border border-[#ede6d6]/[0.09] disabled:opacity-40 text-xs font-medium text-[#a89f91] inline-flex items-center justify-center gap-1 cursor-pointer"
+              >
+                <Eye className="w-3.5 h-3.5" />
+                <span>Solve</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => loadPuzzleBoard(activePuzzle)}
+                className="min-h-[44px] rounded-[4px] bg-[#1c1815] border border-[#ede6d6]/[0.09] text-xs font-medium text-[#ede6d6] inline-flex items-center justify-center gap-1 cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Retry</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleNextPuzzle}
+                className="min-h-[44px] rounded-[4px] bg-[#c9964a] text-xs font-semibold text-[#14110e] inline-flex items-center justify-center gap-1 cursor-pointer"
+              >
+                <span>Next</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </section>
+
+          <div className="hidden lg:flex w-full max-w-[580px] mt-1 items-center justify-between gap-2 bg-[#161311] rounded-[4px] border border-[#ede6d6]/[0.09] px-3 py-2">
             <div className="text-xs font-semibold text-[#ede6d6]">
               {activePuzzle.solverColor === 'w' ? 'White' : 'Black'} to move
               <span className="text-[#a89f91] font-normal ml-2">
@@ -839,19 +973,17 @@ export const PuzzlesPage: React.FC = () => {
               >
                 <FlipVertical2 className="w-4 h-4" />
               </button>
-              <a
-                href={forkPuzzleUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                to={forkPuzzleUrl}
                 title="Practice this position against the computer"
                 className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[3px] bg-[#1c1815] hover:bg-[#25201b] border border-[#c9964a]/35 text-xs font-medium text-[#c9964a]"
               >
                 <GitFork className="w-3.5 h-3.5" />
                 Practice
-              </a>
+              </Link>
             </div>
           </div>
-          <p className="font-mono text-[10.5px] text-[#756c60] text-center mt-2">
+          <p className="hidden lg:block font-mono text-[10.5px] text-[#756c60] text-center mt-2">
             Shortcuts: H hint · R retry · N next · F flip
           </p>
         </div>
@@ -859,7 +991,7 @@ export const PuzzlesPage: React.FC = () => {
         {/* Right Column: Controls, Coach, Library */}
         <aside className="space-y-4">
           {/* Active Puzzle Control Card */}
-          <div className="bg-[#161311] rounded-md border border-[#ede6d6]/[0.09] p-4 space-y-3">
+          <div className="hidden lg:block bg-[#161311] rounded-md border border-[#ede6d6]/[0.09] p-4 space-y-3">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5 flex-wrap">
@@ -1008,7 +1140,7 @@ export const PuzzlesPage: React.FC = () => {
                 </span>
               </div>
 
-              <div className="flex flex-wrap gap-1 border-t border-[#ede6d6]/[0.05] pt-1.5">
+              <div className="flex flex-nowrap lg:flex-wrap overflow-x-auto no-scrollbar gap-1.5 lg:gap-1 border-t border-[#ede6d6]/[0.05] pt-1.5">
                 {(
                   [
                     { id: 'all', label: 'All' },
@@ -1025,7 +1157,7 @@ export const PuzzlesPage: React.FC = () => {
                     key={f.id}
                     type="button"
                     onClick={() => setFilter(f.id)}
-                    className={`px-2 py-1 text-[10.5px] font-medium cursor-pointer transition border-b-2 ${
+                    className={`shrink-0 whitespace-nowrap min-h-[40px] lg:min-h-0 px-2.5 lg:px-2 py-2 lg:py-1 text-xs lg:text-[10.5px] font-medium cursor-pointer transition border-b-2 ${
                       filter === f.id
                         ? 'border-[#c9964a] text-[#ede6d6]'
                         : 'border-transparent text-[#756c60] hover:text-[#a89f91]'
@@ -1037,7 +1169,7 @@ export const PuzzlesPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="max-h-[250px] overflow-y-auto divide-y divide-[#ede6d6]/[0.05]">
+            <div className="lg:max-h-[250px] lg:overflow-y-auto divide-y divide-[#ede6d6]/[0.05]">
               {filteredPuzzles.length === 0 ? (
                 <div className="p-5 text-center text-xs text-[#756c60]">
                   No puzzles match this filter yet.
@@ -1087,9 +1219,10 @@ export const PuzzlesPage: React.FC = () => {
                           type="button"
                           onClick={() => void handleDeleteCustomPuzzle(p.id)}
                           title="Delete custom puzzle"
-                          className="p-1.5 rounded-[3px] text-[#756c60] hover:text-[#c85a4a] cursor-pointer shrink-0"
+                          aria-label={`Delete ${p.title}`}
+                          className="w-11 h-11 lg:w-auto lg:h-auto lg:p-1.5 flex items-center justify-center rounded-[3px] text-[#756c60] hover:text-[#c85a4a] cursor-pointer shrink-0"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="w-4 h-4 lg:w-3.5 lg:h-3.5" />
                         </button>
                       )}
                     </div>
@@ -1100,6 +1233,132 @@ export const PuzzlesPage: React.FC = () => {
           </div>
         </aside>
       </div>
+
+      {/* Mobile Puzzle Tools & Options Bottom Sheet */}
+      <MobileBottomSheet
+        open={showMobileTools}
+        onClose={() => setShowMobileTools(false)}
+        title="Puzzle Tools & Setup"
+      >
+        <div className="space-y-2">
+          <span className="block font-mono text-[10px] uppercase tracking-wider text-[#756c60]">
+            Mine Tactical Puzzles from Games
+          </span>
+          <div className="flex items-center gap-2">
+            <select
+              aria-label="Games to scan"
+              disabled={isMining}
+              value={mineGameCount}
+              onChange={(e) => setMineGameCount(Number(e.target.value))}
+              className="flex-1 min-h-[44px] px-3 py-2 rounded-[4px] bg-[#12100e] border border-[#ede6d6]/[0.1] text-base font-medium text-[#ede6d6]"
+            >
+              <option value={3}>Last 3 games</option>
+              <option value={5}>Last 5 games</option>
+              <option value={10}>Last 10 games</option>
+            </select>
+            {isMining ? (
+              <button
+                type="button"
+                onClick={() => {
+                  mineAbortRef.current?.abort();
+                  setShowMobileTools(false);
+                }}
+                className="min-h-[44px] px-4 rounded-[4px] bg-[#c85a4a]/20 border border-[#c85a4a]/40 text-xs font-medium text-[#e79d92] inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <Square className="w-3.5 h-3.5 fill-current" />
+                Stop
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  handleMineArchive();
+                  setShowMobileTools(false);
+                }}
+                className="min-h-[44px] px-4 rounded-[4px] bg-[#c9964a] text-xs font-semibold text-[#14110e] inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <Cpu className="w-4 h-4" />
+                Mine
+              </button>
+            )}
+          </div>
+        </div>
+
+        <form
+          onSubmit={(e) => {
+            void handleCreatePuzzleFromFen(e);
+            setShowMobileTools(false);
+          }}
+          className="space-y-2 pt-2 border-t border-[#ede6d6]/[0.08]"
+        >
+          <span className="block font-mono text-[10px] uppercase tracking-wider text-[#756c60]">
+            Create from Custom FEN
+          </span>
+          <input
+            type="text"
+            value={customFenInput}
+            onChange={(e) => setCustomFenInput(e.target.value)}
+            placeholder="Paste FEN position..."
+            className="w-full min-h-[44px] px-3 py-2 rounded-[4px] bg-[#12100e] border border-[#ede6d6]/[0.1] text-base font-mono text-[#ede6d6] focus:outline-none focus:border-[#c9964a]"
+          />
+          {fenCreatorError && (
+            <p className="text-xs text-[#e79d92]">{fenCreatorError}</p>
+          )}
+          <button
+            type="submit"
+            disabled={!customFenInput.trim() || isVerifyingFen}
+            className="w-full min-h-[44px] rounded-[4px] bg-[#1c1815] border border-[#c9964a]/40 disabled:opacity-45 text-xs font-semibold text-[#c9964a] inline-flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Verify &amp; Create Puzzle</span>
+          </button>
+        </form>
+
+        <div className="space-y-1.5 pt-2 border-t border-[#ede6d6]/[0.08]">
+          <span className="block font-mono text-[10px] uppercase tracking-wider text-[#756c60]">
+            Board Style
+          </span>
+          <div className="grid grid-cols-2 gap-1.5">
+            {(Object.keys(BOARD_THEMES) as BoardThemeId[]).map((id) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setBoardTheme(id)}
+                className={`min-h-[44px] px-3 rounded-[4px] border text-xs font-medium cursor-pointer ${
+                  boardTheme === id
+                    ? 'bg-[#c9964a]/20 border-[#c9964a]/50 text-[#ede6d6]'
+                    : 'bg-[#1c1815] border-[#ede6d6]/[0.09] text-[#a89f91]'
+                }`}
+              >
+                {BOARD_THEMES[id].name}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#ede6d6]/[0.08]">
+          <Link
+            to={forkPuzzleUrl}
+            onClick={() => setShowMobileTools(false)}
+            className="min-h-[44px] rounded-[4px] bg-[#c9964a] text-xs font-semibold text-[#14110e] inline-flex items-center justify-center gap-1.5"
+          >
+            <GitFork className="w-4 h-4" />
+            <span>Practice vs Bot</span>
+          </Link>
+          {activePuzzle.sourceGameId && (
+            <Link
+              to={buildGameReviewUrl(activePuzzle.sourceGameId, {
+                ply: activePuzzle.sourceMovePly,
+              })}
+              onClick={() => setShowMobileTools(false)}
+              className="min-h-[44px] rounded-[4px] bg-[#1c1815] border border-[#ede6d6]/[0.09] text-xs font-medium text-[#ede6d6] inline-flex items-center justify-center gap-1.5"
+            >
+              <ExternalLink className="w-4 h-4" />
+              <span>Source Game</span>
+            </Link>
+          )}
+        </div>
+      </MobileBottomSheet>
     </main>
   );
 };

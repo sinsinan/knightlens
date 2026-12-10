@@ -127,7 +127,9 @@ export class StockfishEngine {
 
     this.readyPromise = new Promise<void>((resolve, reject) => {
       try {
-        const worker = new Worker('/stockfish/stockfish.wasm.js');
+        const worker = new Worker(
+          `${import.meta.env.BASE_URL}stockfish/stockfish.wasm.js`,
+        );
         this.worker = worker;
 
         let gotUciOk = false;

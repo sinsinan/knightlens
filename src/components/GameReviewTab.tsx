@@ -251,7 +251,7 @@ export const GameReviewTab: React.FC<GameReviewTabProps> = ({
               Move Summary
             </span>
             <span className="text-[11px] text-[#756c60]">
-              Click a row to inspect
+              Tap a row to inspect
             </span>
           </div>
 
@@ -278,7 +278,7 @@ export const GameReviewTab: React.FC<GameReviewTabProps> = ({
                     type="button"
                     disabled={!hasAny}
                     onClick={() => firstHit && onJumpToClassification(firstHit)}
-                    className={`w-full grid grid-cols-[1fr_auto_1fr] items-center px-3.5 py-2 text-xs transition ${
+                    className={`w-full grid grid-cols-[1fr_auto_1fr] items-center min-h-[44px] lg:min-h-0 px-3.5 py-2.5 lg:py-2 text-xs transition ${
                       hasAny
                         ? 'hover:bg-[#1c1815] cursor-pointer'
                         : 'opacity-45 cursor-default'
@@ -291,7 +291,7 @@ export const GameReviewTab: React.FC<GameReviewTabProps> = ({
                       {wCount}
                     </span>
 
-                    <span className="inline-flex items-center gap-2 min-w-[160px] justify-center text-[#ede6d6] font-medium">
+                    <span className="inline-flex items-center gap-2 sm:min-w-[160px] justify-center text-[#ede6d6] font-medium">
                       <ClassificationBadge classification={grp.badge} size="xs" />
                       <span>{grp.label}</span>
                     </span>
@@ -320,7 +320,7 @@ export const GameReviewTab: React.FC<GameReviewTabProps> = ({
                     type="button"
                     disabled={!hasAny}
                     onClick={() => onJumpToClassification(cls)}
-                    className={`w-full grid grid-cols-[1fr_auto_1fr] items-center px-3.5 py-1.5 text-xs transition ${
+                    className={`w-full grid grid-cols-[1fr_auto_1fr] items-center min-h-[44px] lg:min-h-0 px-3.5 py-2 lg:py-1.5 text-xs transition ${
                       hasAny
                         ? 'hover:bg-[#1c1815] cursor-pointer'
                         : 'opacity-45 cursor-default'
@@ -354,7 +354,7 @@ export const GameReviewTab: React.FC<GameReviewTabProps> = ({
             <button
               type="button"
               onClick={() => setShowDetailedCounts((v) => !v)}
-              className="w-full py-1.5 border-t border-[#ede6d6]/[0.07] bg-[#1a1613] hover:bg-[#25201b] text-[11px] font-medium text-[#a89f91] hover:text-[#ede6d6] flex items-center justify-center gap-1 cursor-pointer transition"
+              className="w-full min-h-[44px] lg:min-h-0 py-2.5 lg:py-1.5 border-t border-[#ede6d6]/[0.07] bg-[#1a1613] hover:bg-[#25201b] text-xs lg:text-[11px] font-medium text-[#a89f91] hover:text-[#ede6d6] flex items-center justify-center gap-1 cursor-pointer transition"
             >
               {showDetailedCounts ? (
                 <>
@@ -378,7 +378,7 @@ export const GameReviewTab: React.FC<GameReviewTabProps> = ({
             <Flag className="w-3.5 h-3.5 text-[#c9964a]" />
             Turning Points ({keyMoments.length})
           </div>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2 lg:gap-1.5">
             {keyMoments.map((m) => {
               const active = m.ply === currentPly;
               return (
@@ -386,7 +386,7 @@ export const GameReviewTab: React.FC<GameReviewTabProps> = ({
                   key={m.ply}
                   type="button"
                   onClick={() => onSelectPly(m.ply)}
-                  className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-[4px] font-mono text-xs font-medium transition cursor-pointer border ${
+                  className={`inline-flex items-center gap-1.5 min-h-[40px] lg:min-h-0 px-2.5 lg:px-2 py-2 lg:py-1 rounded-[4px] font-mono text-xs font-medium transition cursor-pointer border ${
                     active
                       ? 'bg-[#c9964a]/20 border-[#c9964a] text-[#ede6d6]'
                       : 'bg-[#1c1815] hover:bg-[#25201b] border-[#ede6d6]/[0.09] text-[#a89f91] hover:text-[#ede6d6]'

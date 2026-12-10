@@ -394,7 +394,11 @@ function localGamesApiPlugin(): Plugin {
   };
 }
 
+const rawBase = process.env.VITE_BASE_PATH || '/';
+const basePath = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
+
 export default defineConfig({
+  base: basePath,
   plugins: [
     react(),
     tailwindcss(),
@@ -416,21 +420,21 @@ export default defineConfig({
         background_color: '#12100e',
         display: 'standalone',
         orientation: 'any',
-        start_url: '/',
-        scope: '/',
+        start_url: basePath,
+        scope: basePath,
         icons: [
           {
-            src: '/icons/icon-192.png',
+            src: `${basePath}icons/icon-192.png`,
             sizes: '192x192',
             type: 'image/png',
           },
           {
-            src: '/icons/icon-512.png',
+            src: `${basePath}icons/icon-512.png`,
             sizes: '512x512',
             type: 'image/png',
           },
           {
-            src: '/icons/icon-maskable-512.png',
+            src: `${basePath}icons/icon-maskable-512.png`,
             sizes: '512x512',
             type: 'image/png',
             purpose: 'maskable',

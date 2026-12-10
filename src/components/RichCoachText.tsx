@@ -83,7 +83,7 @@ const InlineRenderer: React.FC<{ text: string }> = ({ text }) => {
           return (
             <code
               key={idx}
-              className="px-1.5 py-0.5 rounded-[3px] bg-[#25201b] border border-[#ede6d6]/[0.1] text-[#d9aa63] font-mono text-[11px]"
+              className="px-1.5 py-0.5 rounded-[3px] bg-[#25201b] border border-[#ede6d6]/[0.1] text-[#d9aa63] font-mono text-[11px] break-words"
             >
               {seg.value}
             </code>

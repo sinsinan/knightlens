@@ -144,7 +144,7 @@ export const CoachCard: React.FC<CoachCardProps> = ({
                 <button
                   type="button"
                   onClick={onExitRetry}
-                  className="text-xs text-[#a89f91] hover:text-[#ede6d6] cursor-pointer"
+                  className="min-h-[44px] lg:min-h-0 px-2 lg:px-0 text-xs text-[#a89f91] hover:text-[#ede6d6] cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -184,7 +184,7 @@ export const CoachCard: React.FC<CoachCardProps> = ({
                   <button
                     type="button"
                     onClick={onShowRetryHint}
-                    className="px-2.5 py-1 rounded-[4px] text-xs font-medium bg-[#1c1815] hover:bg-[#25201b] text-[#ede6d6] border border-[#ede6d6]/[0.1] cursor-pointer"
+                    className="min-h-[44px] lg:min-h-0 px-3.5 lg:px-2.5 py-2 lg:py-1 rounded-[4px] text-xs font-medium bg-[#1c1815] hover:bg-[#25201b] text-[#ede6d6] border border-[#ede6d6]/[0.1] cursor-pointer"
                   >
                     Show Hint
                   </button>
@@ -193,7 +193,7 @@ export const CoachCard: React.FC<CoachCardProps> = ({
                   <button
                     type="button"
                     onClick={onExitRetry}
-                    className="px-3 py-1 rounded-[4px] text-xs font-semibold bg-[#c9964a] hover:bg-[#d9aa63] text-[#14110e] cursor-pointer"
+                    className="min-h-[44px] lg:min-h-0 px-3.5 lg:px-3 py-2 lg:py-1 rounded-[4px] text-xs font-semibold bg-[#c9964a] hover:bg-[#d9aa63] text-[#14110e] cursor-pointer"
                   >
                     Back to Review
                   </button>
@@ -240,7 +240,7 @@ export const CoachCard: React.FC<CoachCardProps> = ({
                 <div className="mt-2.5 rounded-[4px] bg-[#12100e] border border-[#ede6d6]/[0.09] p-2.5 space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-mono text-[10px] uppercase tracking-wider text-[#7fa36b]">
-                      Better Line · Click any move
+                      Better Line · Tap any move
                     </span>
                     <div className="flex items-center gap-1">
                       <button
@@ -254,9 +254,10 @@ export const CoachCard: React.FC<CoachCardProps> = ({
                           )
                         }
                         title="Step back"
-                        className="p-1 rounded-[3px] bg-[#1c1815] hover:bg-[#25201b] disabled:opacity-35 text-[#ede6d6] cursor-pointer transition"
+                        aria-label="Step back in better line"
+                        className="w-10 h-10 lg:w-auto lg:h-auto lg:p-1 flex items-center justify-center rounded-[3px] bg-[#1c1815] hover:bg-[#25201b] disabled:opacity-35 text-[#ede6d6] cursor-pointer transition"
                       >
-                        <ChevronLeft className="w-3.5 h-3.5" />
+                        <ChevronLeft className="w-4 h-4 lg:w-3.5 lg:h-3.5" />
                       </button>
                       <button
                         type="button"
@@ -270,15 +271,16 @@ export const CoachCard: React.FC<CoachCardProps> = ({
                           )
                         }
                         title="Step forward"
-                        className="p-1 rounded-[3px] bg-[#1c1815] hover:bg-[#25201b] disabled:opacity-35 text-[#ede6d6] cursor-pointer transition"
+                        aria-label="Step forward in better line"
+                        className="w-10 h-10 lg:w-auto lg:h-auto lg:p-1 flex items-center justify-center rounded-[3px] bg-[#1c1815] hover:bg-[#25201b] disabled:opacity-35 text-[#ede6d6] cursor-pointer transition"
                       >
-                        <ChevronRight className="w-3.5 h-3.5" />
+                        <ChevronRight className="w-4 h-4 lg:w-3.5 lg:h-3.5" />
                       </button>
                       {bestLineStep !== null && (
                         <button
                           type="button"
                           onClick={() => onPlayBestLineStep(null)}
-                          className="px-1.5 py-0.5 rounded-[3px] bg-[#1c1815] hover:bg-[#25201b] text-[10px] font-medium text-[#a89f91] hover:text-[#ede6d6] cursor-pointer"
+                          className="min-h-[40px] lg:min-h-0 px-3 lg:px-1.5 py-1.5 lg:py-0.5 rounded-[3px] bg-[#1c1815] hover:bg-[#25201b] text-xs lg:text-[10px] font-medium text-[#a89f91] hover:text-[#ede6d6] cursor-pointer"
                         >
                           Reset
                         </button>
@@ -286,7 +288,7 @@ export const CoachCard: React.FC<CoachCardProps> = ({
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-1">
+                  <div className="flex flex-wrap items-center gap-1.5 lg:gap-1">
                     {bestLineSlice.map((san, idx) => {
                       const isActive = idx === bestLineStep;
                       const isPlayedEarlier =
@@ -296,7 +298,7 @@ export const CoachCard: React.FC<CoachCardProps> = ({
                           key={`${move.ply}-bl-${idx}`}
                           type="button"
                           onClick={() => onPlayBestLineStep(idx)}
-                          className={`px-2 py-1 rounded-[3px] font-mono text-xs font-medium transition cursor-pointer tabular-nums border ${
+                          className={`min-h-[38px] lg:min-h-0 px-2.5 lg:px-2 py-1.5 lg:py-1 rounded-[3px] font-mono text-xs font-medium transition cursor-pointer tabular-nums border ${
                             isActive
                               ? 'bg-[#7fa36b] border-[#7fa36b] text-[#12100e]'
                               : isPlayedEarlier
@@ -320,12 +322,12 @@ export const CoachCard: React.FC<CoachCardProps> = ({
           ) : (
             <div>
               <h3 className="font-serif font-medium text-base text-[#ede6d6]">
-                {meta.white} vs {meta.black}
+                {meta.opening || 'Starting Position'}
               </h3>
               <p className="text-[13px] leading-relaxed text-[#a89f91] mt-1">
                 {isAnalyzing
                   ? 'Reviewing every move of your game...'
-                  : `${meta.opening || 'Opening position'}. Step through the moves or tap Next Moment to jump to turning points.`}
+                  : 'Step through the moves or tap Next Moment to jump to turning points.'}
               </p>
             </div>
           )}
@@ -341,7 +343,7 @@ export const CoachCard: React.FC<CoachCardProps> = ({
               <button
                 type="button"
                 onClick={onToggleBestMove}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[4px] text-xs font-medium transition cursor-pointer border ${
+                className={`inline-flex items-center gap-1.5 min-h-[44px] lg:min-h-0 px-3 lg:px-2.5 py-2 lg:py-1.5 rounded-[4px] text-xs font-medium transition cursor-pointer border ${
                   bestLineStep !== null
                     ? 'bg-[#7fa36b]/20 text-[#c5d9b8] border-[#7fa36b]/45'
                     : 'bg-[#1c1815] hover:bg-[#25201b] text-[#ede6d6] border-[#ede6d6]/[0.1]'
@@ -365,7 +367,7 @@ export const CoachCard: React.FC<CoachCardProps> = ({
             <button
               type="button"
               onClick={onStartRetry}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[4px] text-xs font-medium bg-[#d18a3b]/15 hover:bg-[#d18a3b]/25 text-[#e8b474] border border-[#d18a3b]/35 transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 min-h-[44px] lg:min-h-0 px-3 lg:px-2.5 py-2 lg:py-1.5 rounded-[4px] text-xs font-medium bg-[#d18a3b]/15 hover:bg-[#d18a3b]/25 text-[#e8b474] border border-[#d18a3b]/35 transition cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Try Better Move
@@ -376,7 +378,7 @@ export const CoachCard: React.FC<CoachCardProps> = ({
             <button
               type="button"
               onClick={onNextKeyMoment}
-              className="ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] text-xs font-semibold bg-[#c9964a] hover:bg-[#d9aa63] text-[#14110e] transition cursor-pointer"
+              className="ml-auto inline-flex items-center gap-1.5 min-h-[44px] lg:min-h-0 px-3.5 lg:px-3 py-2 lg:py-1.5 rounded-[4px] text-xs font-semibold bg-[#c9964a] hover:bg-[#d9aa63] text-[#14110e] transition cursor-pointer"
             >
               Next Moment
               <ArrowRight className="w-3.5 h-3.5" />

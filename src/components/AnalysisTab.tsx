@@ -51,6 +51,7 @@ export const AnalysisTab: React.FC<AnalysisTabProps> = ({
   const [showEngineOptions, setShowEngineOptions] = useState(false);
 
   useEffect(() => {
+    if (typeof window !== 'undefined' && window.innerWidth < 1024) return;
     activeMoveRef.current?.scrollIntoView({
       block: 'nearest',
       behavior: 'smooth',
@@ -106,7 +107,7 @@ export const AnalysisTab: React.FC<AnalysisTabProps> = ({
           <button
             type="button"
             onClick={onToggleBestMove}
-            className={`inline-flex items-center gap-1 px-2 py-1 rounded-[4px] text-[11px] font-medium border cursor-pointer transition ${
+            className={`inline-flex items-center gap-1 min-h-[40px] lg:min-h-0 px-3 lg:px-2 py-2 lg:py-1 rounded-[4px] text-xs lg:text-[11px] font-medium border cursor-pointer transition ${
               showBestMove
                 ? 'bg-[#7fa36b]/20 border-[#7fa36b]/45 text-[#c5d9b8]'
                 : 'bg-[#1c1815] border-[#ede6d6]/[0.1] text-[#a89f91] hover:text-[#ede6d6]'
@@ -158,7 +159,7 @@ export const AnalysisTab: React.FC<AnalysisTabProps> = ({
                           key={`${line.multipv}-${idx}`}
                           type="button"
                           onClick={() => onPlayEngineLine(line.pvUci, idx)}
-                          className="px-1 py-0.5 rounded-[3px] hover:bg-[#c9964a]/20 hover:text-[#ede6d6] cursor-pointer transition"
+                          className="min-h-[36px] lg:min-h-0 px-2 lg:px-1 py-1.5 lg:py-0.5 rounded-[3px] hover:bg-[#c9964a]/20 hover:text-[#ede6d6] cursor-pointer transition"
                         >
                           {san}
                         </button>
@@ -186,7 +187,7 @@ export const AnalysisTab: React.FC<AnalysisTabProps> = ({
           <span className="tabular-nums">{Math.ceil(plies.length / 2)} moves</span>
         </div>
 
-        <div className="max-h-[300px] overflow-y-auto divide-y divide-[#ede6d6]/[0.05]">
+        <div className="lg:max-h-[300px] lg:overflow-y-auto divide-y divide-[#ede6d6]/[0.05]">
           {rows.map((row) => (
             <div
               key={row.moveNumber}
@@ -210,7 +211,7 @@ export const AnalysisTab: React.FC<AnalysisTabProps> = ({
                     ref={isActive ? activeMoveRef : undefined}
                     type="button"
                     onClick={() => onSelectPly(m.ply)}
-                    className={`flex items-center justify-between gap-1 px-2.5 py-1.5 text-left transition cursor-pointer ${
+                    className={`flex items-center justify-between gap-1 min-h-[40px] lg:min-h-0 px-2.5 py-2 lg:py-1.5 text-left transition cursor-pointer ${
                       isActive
                         ? 'bg-[#c9964a]/20 text-[#ede6d6] font-semibold'
                         : 'hover:bg-[#1c1815] text-[#a89f91] font-medium'
@@ -251,7 +252,7 @@ export const AnalysisTab: React.FC<AnalysisTabProps> = ({
                 key={opt.value}
                 type="button"
                 onClick={() => onChangeDepth(opt.value)}
-                className={`px-2 py-1 rounded-[4px] text-[11px] font-medium cursor-pointer transition border ${
+                className={`min-h-[44px] lg:min-h-0 px-3 lg:px-2 py-2 lg:py-1 rounded-[4px] text-xs lg:text-[11px] font-medium cursor-pointer transition border ${
                   engineDepth === opt.value
                     ? 'bg-[#c9964a] border-[#c9964a] text-[#14110e]'
                     : 'bg-[#1c1815] border-[#ede6d6]/[0.09] text-[#a89f91] hover:bg-[#25201b] hover:text-[#ede6d6]'
@@ -266,7 +267,7 @@ export const AnalysisTab: React.FC<AnalysisTabProps> = ({
             type="button"
             disabled={isAnalyzing}
             onClick={onReanalyze}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] text-xs font-medium bg-[#1c1815] hover:bg-[#25201b] disabled:opacity-50 text-[#ede6d6] border border-[#ede6d6]/[0.1] cursor-pointer"
+            className="inline-flex items-center gap-1.5 min-h-[44px] lg:min-h-0 px-3 lg:px-2.5 py-2 lg:py-1 rounded-[4px] text-xs font-medium bg-[#1c1815] hover:bg-[#25201b] disabled:opacity-50 text-[#ede6d6] border border-[#ede6d6]/[0.1] cursor-pointer"
           >
             <RefreshCw
               className={`w-3.5 h-3.5 ${isAnalyzing ? 'animate-spin' : ''}`}
@@ -278,7 +279,7 @@ export const AnalysisTab: React.FC<AnalysisTabProps> = ({
         <button
           type="button"
           onClick={() => setShowEngineOptions(true)}
-          className="text-[11px] text-[#756c60] hover:text-[#a89f91] underline cursor-pointer px-1"
+          className="min-h-[44px] lg:min-h-0 text-xs lg:text-[11px] text-[#756c60] hover:text-[#a89f91] underline cursor-pointer px-1"
         >
           Engine depth &amp; re-run options
         </button>

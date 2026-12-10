@@ -56,8 +56,11 @@ import type {
 } from '../types/chess';
 import { AgentCoachPanel } from '../components/AgentCoachPanel';
 import { BOARD_THEMES, ChessBoard } from '../components/ChessBoard';
+import { ClassificationBadge } from '../components/ClassificationBadge';
 import { EvalBar } from '../components/EvalBar';
+import { MobileBottomSheet } from '../components/MobileBottomSheet';
 import { PlayerBar } from '../components/PlayerBar';
+import { evalToDisplay } from '../engine/classifier';
 import { GameReviewTab } from '../components/GameReviewTab';
 import { AnalysisTab } from '../components/AnalysisTab';
 import type { RetryState } from '../components/CoachCard';
@@ -251,7 +254,9 @@ const LoadedGameReview: React.FC<LoadedGameReviewProps> = ({
   const [isMakingPuzzle, setIsMakingPuzzle] = useState(false);
   const [puzzleNotice, setPuzzleNotice] = useState<string | null>(null);
   const [showMoreMenu, setShowMoreMenu] = useState(false);
+  const [showMobileOptions, setShowMobileOptions] = useState(false);
   const moreMenuRef = useRef<HTMLDivElement | null>(null);
+  const reviewAsideRef = useRef<HTMLElement | null>(null);
 
   const [machinePrompt, setMachinePrompt] = useState<MachinePromptState | null>(
     null,
@@ -1376,7 +1381,7 @@ const LoadedGameReview: React.FC<LoadedGameReviewProps> = ({
 
   useEffect(() => {
     if (!showMoreMenu) return;
-    const onDown = (e: MouseEvent) => {
+    const onDown = (e: PointerEvent) => {
       if (
         moreMenuRef.current &&
         !moreMenuRef.current.contains(e.target as Node)
@@ -1384,8 +1389,8 @@ const LoadedGameReview: React.FC<LoadedGameReviewProps> = ({
         setShowMoreMenu(false);
       }
     };
-    window.addEventListener('mousedown', onDown);
-    return () => window.removeEventListener('mousedown', onDown);
+    window.addEventListener('pointerdown', onDown);
+    return () => window.removeEventListener('pointerdown', onDown);
   }, [showMoreMenu]);
 
   const boardThreats = useMemo(
@@ -1477,10 +1482,60 @@ const LoadedGameReview: React.FC<LoadedGameReviewProps> = ({
     };
   };
 
+  const isRetryableMistake = Boolean(
+    currentAnalyzedMove &&
+      (currentAnalyzedMove.classification === 'inaccuracy' ||
+        currentAnalyzedMove.classification === 'mistake' ||
+        currentAnalyzedMove.classification === 'miss' ||
+        currentAnalyzedMove.classification === 'blunder'),
+  );
+  const hasKeyMoments = (summary?.keyMoments?.length ?? 0) > 0;
+
   return (
-    <div className="max-w-[1160px] w-full mx-auto px-4 sm:px-6 py-4 sm:py-5 space-y-4">
-      {/* Open Matchup Toolbar */}
-      <div className="border-b border-[#ede6d6]/[0.08] pb-3.5 flex flex-wrap items-center justify-between gap-2.5">
+    <div className="max-w-[1160px] w-full mx-auto px-2 sm:px-4 lg:px-6 lg:py-5 space-y-2 lg:space-y-4">
+      {/* Compact Native Mobile Top Bar */}
+      <header className="lg:hidden sticky top-0 z-40 -mx-2 px-2 py-1 pt-safe bg-[#161311]/95 backdrop-blur-sm border-b border-[#ede6d6]/[0.08] flex items-center justify-between gap-2 select-none">
+        <Link
+          to="/games"
+          aria-label="Back to Games"
+          className="inline-flex items-center justify-center w-11 h-11 rounded-[4px] bg-[#1c1815] border border-[#ede6d6]/[0.09] text-[#a89f91] hover:text-[#ede6d6] transition shrink-0"
+        >
+          <ArrowLeft className="w-4.5 h-4.5" />
+        </Link>
+
+        <div className="min-w-0 flex-1 flex items-center justify-center gap-1.5 px-1">
+          <span className="font-serif text-[15px] font-medium text-[#ede6d6] truncate">
+            {parsedGame.meta.white} vs {parsedGame.meta.black}
+          </span>
+          <span className="px-1.5 py-0.5 rounded-[3px] bg-[#1c1815] border border-[#ede6d6]/[0.09] font-mono text-[10px] text-[#a89f91] tabular-nums shrink-0">
+            {parsedGame.meta.result}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          {(exploreFen || retryState?.active || machineSession?.active) && (
+            <button
+              type="button"
+              onClick={handleExitMachineMode}
+              className="inline-flex items-center gap-1 h-9 px-2.5 rounded-[4px] bg-[#c9964a] text-xs font-semibold text-[#14110e] cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Reset</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setShowMobileOptions(true)}
+            aria-label="Review options"
+            className="inline-flex items-center justify-center w-11 h-11 rounded-[4px] bg-[#1c1815] border border-[#ede6d6]/[0.09] text-[#a89f91] hover:text-[#ede6d6] transition cursor-pointer"
+          >
+            <MoreHorizontal className="w-5 h-5" />
+          </button>
+        </div>
+      </header>
+
+      {/* Desktop Matchup Toolbar */}
+      <div className="hidden lg:flex border-b border-[#ede6d6]/[0.08] pb-3.5 flex-wrap items-center justify-between gap-2.5">
         <div className="flex items-center gap-3 min-w-0">
           <Link
             to="/games"
@@ -1604,7 +1659,7 @@ const LoadedGameReview: React.FC<LoadedGameReviewProps> = ({
                     onChange={(e) =>
                       setBoardTheme(e.target.value as BoardThemeId)
                     }
-                    className="w-full px-2 py-1.5 rounded-[4px] bg-[#12100e] border border-[#ede6d6]/[0.1] text-xs font-medium text-[#ede6d6] cursor-pointer"
+                    className="w-full px-2 py-1.5 rounded-[4px] bg-[#12100e] border border-[#ede6d6]/[0.1] text-base lg:text-xs font-medium text-[#ede6d6] cursor-pointer"
                   >
                     {(Object.keys(BOARD_THEMES) as BoardThemeId[]).map((id) => (
                       <option key={id} value={id}>
@@ -1691,11 +1746,20 @@ const LoadedGameReview: React.FC<LoadedGameReviewProps> = ({
       </div>
 
       {/* Main Board + Sidebar Grid */}
-      <main className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_410px] xl:grid-cols-[minmax(0,1fr)_440px] gap-5 sm:gap-6 items-start">
+      <main className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_410px] xl:grid-cols-[minmax(0,1fr)_440px] gap-4 lg:gap-6 items-start">
         {/* Left Column: EvalBar + Board + PlayerBars + Controls */}
         <div className="flex flex-col items-center w-full">
+          {/* Mobile Horizontal Eval Strip (maximizes board width) */}
+          <div className="lg:hidden w-full max-w-[600px] mb-1">
+            <EvalBar
+              score={activeEvalScore}
+              flipped={flipped}
+              orientation="horizontal"
+            />
+          </div>
+
           <div className="w-full max-w-[600px] flex items-stretch gap-2.5">
-            <div className="py-12">
+            <div className="hidden lg:block py-12">
               <EvalBar score={activeEvalScore} flipped={flipped} />
             </div>
 
@@ -1727,8 +1791,230 @@ const LoadedGameReview: React.FC<LoadedGameReviewProps> = ({
             </div>
           </div>
 
-          {/* Playback Controls */}
-          <div className="w-full max-w-[600px] mt-1 pl-8.5 sm:pl-9.5">
+          {/* Mobile Live Coach & Action Strip (always above fold beneath board) */}
+          <section
+            aria-label="Move takeaway"
+            className="lg:hidden w-full max-w-[600px] mt-1.5 rounded-[5px] bg-[#161311] border border-[#ede6d6]/[0.09] px-3 py-2.5 space-y-2"
+          >
+            {machinePrompt && (
+              <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#ede6d6]/[0.08]">
+                <span className="text-xs text-[#ede6d6] truncate">
+                  Play from here vs Engine (~{machinePrompt.targetElo})?
+                </span>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={handleAcceptMachinePlay}
+                    className="min-h-[38px] px-3 rounded-[4px] bg-[#c9964a] text-xs font-semibold text-[#14110e] cursor-pointer"
+                  >
+                    Play
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMachinePrompt(null)}
+                    className="min-h-[38px] px-2.5 rounded-[4px] bg-[#1c1815] border border-[#ede6d6]/[0.09] text-xs text-[#a89f91] cursor-pointer"
+                  >
+                    Dismiss
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {machineSession?.active ? (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Swords className="w-4 h-4 text-[#c9964a] shrink-0" />
+                    <span className="text-xs font-semibold text-[#ede6d6] truncate">
+                      vs Engine (~{machineSession.targetElo}) ·{' '}
+                      {machineSession.isThinking
+                        ? 'Thinking...'
+                        : machineSession.status === 'playing'
+                          ? 'Your turn'
+                          : machineSession.status === 'user_won'
+                            ? 'You won!'
+                            : machineSession.status === 'machine_won'
+                              ? 'Computer won'
+                              : 'Draw'}
+                    </span>
+                  </div>
+                </div>
+                <div className="grid grid-cols-3 gap-1.5">
+                  <button
+                    type="button"
+                    onClick={handleUndoMachineMove}
+                    className="min-h-[44px] rounded-[4px] bg-[#1c1815] border border-[#ede6d6]/[0.09] text-xs font-medium text-[#ede6d6] cursor-pointer"
+                  >
+                    Undo
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleMachineHint}
+                    className="min-h-[44px] rounded-[4px] bg-[#1c1815] border border-[#ede6d6]/[0.09] text-xs font-medium text-[#c9964a] cursor-pointer"
+                  >
+                    Hint
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleExitMachineMode}
+                    className="min-h-[44px] rounded-[4px] bg-[#1c1815] border border-[#ede6d6]/[0.09] text-xs font-medium text-[#a89f91] cursor-pointer"
+                  >
+                    Back
+                  </button>
+                </div>
+              </div>
+            ) : retryState?.active ? (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-[#ede6d6]">
+                    {retryState.status === 'solved'
+                      ? 'Great find — best move played!'
+                      : retryState.status === 'wrong'
+                        ? 'Not the best move — try again'
+                        : 'Try finding a better move on the board'}
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setRetryState((prev) =>
+                        prev ? { ...prev, hintShown: true } : null,
+                      )
+                    }
+                    className="min-h-[44px] rounded-[4px] bg-[#1c1815] border border-[#ede6d6]/[0.09] text-xs font-medium text-[#c9964a] cursor-pointer"
+                  >
+                    Hint
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setExploreFen(null);
+                      setExploreLastMove(null);
+                      setRetryState(null);
+                    }}
+                    className="min-h-[44px] rounded-[4px] bg-[#1c1815] border border-[#ede6d6]/[0.09] text-xs font-medium text-[#ede6d6] cursor-pointer"
+                  >
+                    Back to Review
+                  </button>
+                </div>
+              </div>
+            ) : currentAnalyzedMove ? (
+              <div className="space-y-2">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <ClassificationBadge
+                      classification={currentAnalyzedMove.classification}
+                      size="md"
+                    />
+                    <div className="min-w-0">
+                      <div className="text-[13px] font-semibold text-[#ede6d6] truncate">
+                        {currentAnalyzedMove.coachTitle}
+                      </div>
+                      <p className="text-xs text-[#a89f91] line-clamp-2 leading-snug">
+                        {currentAnalyzedMove.coachComment}
+                      </p>
+                    </div>
+                  </div>
+                  <span className="shrink-0 px-2 py-0.5 rounded-[3px] bg-[#1c1815] border border-[#ede6d6]/[0.09] font-mono text-[11px] font-semibold text-[#ede6d6] tabular-nums">
+                    {evalToDisplay(currentAnalyzedMove.evalAfter)}
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {currentAnalyzedMove.bestMoveUci && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (bestLineStep !== null) {
+                          handlePlayBestLineStep(null);
+                          setShowBestMove(false);
+                        } else if (currentAnalyzedMove.bestLineUci.length > 0) {
+                          handlePlayBestLineStep(0);
+                        } else {
+                          setShowBestMove((prev) => !prev);
+                        }
+                      }}
+                      className={`min-h-[40px] px-3 rounded-[4px] border text-xs font-medium cursor-pointer transition ${
+                        showBestMove || bestLineStep !== null
+                          ? 'bg-[#7fa36b]/20 border-[#7fa36b]/45 text-[#c5d9b8]'
+                          : 'bg-[#1c1815] border-[#ede6d6]/[0.09] text-[#ede6d6]'
+                      }`}
+                    >
+                      {showBestMove || bestLineStep !== null
+                        ? 'Hide Best'
+                        : 'Show Best'}
+                    </button>
+                  )}
+                  {isRetryableMistake && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setBestLineStep(null);
+                        setExploreFen(null);
+                        setExploreLastMove(null);
+                        setRetryState({
+                          active: true,
+                          ply: currentAnalyzedMove.ply,
+                          status: 'prompt',
+                          hintShown: false,
+                        });
+                      }}
+                      className="min-h-[40px] px-3 rounded-[4px] bg-[#c9964a] text-xs font-semibold text-[#14110e] cursor-pointer"
+                    >
+                      Retry Move
+                    </button>
+                  )}
+                  {hasKeyMoments && (
+                    <button
+                      type="button"
+                      onClick={handleNextKeyMoment}
+                      className="min-h-[40px] px-3 rounded-[4px] bg-[#1c1815] border border-[#ede6d6]/[0.09] text-xs font-medium text-[#c9964a] cursor-pointer"
+                    >
+                      Next Key
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab('coach');
+                      reviewAsideRef.current?.scrollIntoView({
+                        behavior: 'smooth',
+                      });
+                    }}
+                    className="ml-auto min-h-[40px] px-3 rounded-[4px] bg-[#1c1815] border border-[#ede6d6]/[0.09] text-xs font-medium text-[#a89f91] cursor-pointer"
+                  >
+                    Ask Coach
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="flex items-center justify-between gap-2.5">
+                <div className="min-w-0">
+                  <div className="text-[13px] font-medium text-[#ede6d6] truncate">
+                    {parsedGame.meta.opening || 'Starting Position'}
+                  </div>
+                  <div className="text-xs text-[#a89f91] tabular-nums">
+                    {summary
+                      ? `White ${summary.white.accuracy.toFixed(1)}% · Black ${summary.black.accuracy.toFixed(1)}%`
+                      : isAnalyzing
+                        ? `Analyzing ${progress?.completedPlies ?? 0}/${progress?.totalPlies ?? parsedGame.plies.length}...`
+                        : `${parsedGame.plies.length} moves ready`}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => goToPly(1)}
+                  className="min-h-[44px] px-3.5 rounded-[4px] bg-[#c9964a] text-xs font-semibold text-[#14110e] shrink-0 cursor-pointer"
+                >
+                  Start Review
+                </button>
+              </div>
+            )}
+          </section>
+
+          {/* Desktop Playback Controls */}
+          <div className="hidden lg:block w-full max-w-[600px] mt-1 pl-8.5 sm:pl-9.5">
             <div className="bg-[#161311] rounded-[4px] border border-[#ede6d6]/[0.09] p-1 flex items-center justify-between gap-1">
               <div className="flex items-center gap-0.5 flex-1">
                 <button
@@ -1824,16 +2110,14 @@ const LoadedGameReview: React.FC<LoadedGameReviewProps> = ({
               </button>
 
               {canForkCurrentPosition ? (
-                <a
-                  href={forkPlayUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title="Practice from this position against computer in a new tab"
+                <Link
+                  to={forkPlayUrl}
+                  title="Practice from this position against computer"
                   className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[3px] bg-[#1c1815] hover:bg-[#25201b] border border-[#c9964a]/35 text-xs font-medium text-[#c9964a] transition shrink-0"
                 >
                   <Swords className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">Play from Here</span>
-                </a>
+                </Link>
               ) : (
                 <button
                   type="button"
@@ -1853,7 +2137,10 @@ const LoadedGameReview: React.FC<LoadedGameReviewProps> = ({
         </div>
 
         {/* Right Column: Review / Moves / Coach */}
-        <aside className="bg-[#161311] rounded-md border border-[#ede6d6]/[0.09] overflow-hidden flex flex-col">
+        <aside
+          ref={reviewAsideRef}
+          className="bg-[#161311] rounded-md border border-[#ede6d6]/[0.09] overflow-hidden flex flex-col scroll-mt-14"
+        >
           <div className="grid grid-cols-3 border-b border-[#ede6d6]/[0.09] bg-[#14110e]">
             {[
               { id: 'review' as const, label: 'Review', icon: BookOpen },
@@ -1871,7 +2158,7 @@ const LoadedGameReview: React.FC<LoadedGameReviewProps> = ({
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex items-center justify-center gap-1.5 py-2.5 px-3 text-xs font-medium transition cursor-pointer border-b-2 ${
+                  className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] py-2.5 px-3 text-xs font-medium transition cursor-pointer border-b-2 ${
                     active
                       ? 'text-[#ede6d6] border-[#c9964a] bg-[#161311]'
                       : 'text-[#756c60] hover:text-[#ede6d6] border-transparent'
@@ -1886,7 +2173,7 @@ const LoadedGameReview: React.FC<LoadedGameReviewProps> = ({
             })}
           </div>
 
-          <div className="p-3.5 max-h-[calc(100vh-195px)] overflow-y-auto">
+          <div className="p-3.5 lg:max-h-[calc(100vh-195px)] lg:overflow-y-auto">
             <MachinePlayBanner
               prompt={machinePrompt}
               session={machineSession}
@@ -2002,6 +2289,270 @@ const LoadedGameReview: React.FC<LoadedGameReviewProps> = ({
           </div>
         </aside>
       </main>
+
+      {/* Fixed Thumb-Friendly Mobile Playback Dock */}
+      <nav
+        aria-label="Move Playback Dock"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#161311]/95 backdrop-blur-md border-t border-[#ede6d6]/[0.09] pb-safe select-none"
+      >
+        <div className="grid grid-cols-5 h-16 max-w-lg mx-auto">
+          <button
+            type="button"
+            disabled={currentPly === 0 && !exploreFen}
+            onClick={() => {
+              setIsAutoPlaying(false);
+              goToPly(currentPly - 1);
+            }}
+            className="flex flex-col items-center justify-center gap-1 min-h-[44px] text-[11px] font-medium text-[#ede6d6] disabled:text-[#756c60] disabled:opacity-45 cursor-pointer active:scale-95 transition"
+          >
+            <ChevronLeft className="w-5 h-5" />
+            <span>Prev</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={currentPly >= parsedGame.plies.length && !exploreFen}
+            onClick={() => {
+              setIsAutoPlaying(false);
+              goToPly(currentPly + 1);
+            }}
+            className="flex flex-col items-center justify-center gap-1 min-h-[44px] text-[11px] font-medium text-[#c9964a] disabled:text-[#756c60] disabled:opacity-45 cursor-pointer active:scale-95 transition"
+          >
+            <ChevronRight className="w-5 h-5" />
+            <span>Next</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              if (currentPly >= parsedGame.plies.length) {
+                goToPly(0);
+              }
+              setIsAutoPlaying((prev) => !prev);
+            }}
+            className="flex flex-col items-center justify-center gap-1 min-h-[44px] text-[11px] font-medium text-[#ede6d6] cursor-pointer active:scale-95 transition"
+          >
+            {isAutoPlaying ? (
+              <Pause className="w-5 h-5 text-[#c9964a]" />
+            ) : (
+              <Play className="w-5 h-5 text-[#c9964a]" />
+            )}
+            <span>{isAutoPlaying ? 'Pause' : 'Auto'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setFlipped((prev) => !prev)}
+            className="flex flex-col items-center justify-center gap-1 min-h-[44px] text-[11px] font-medium text-[#a89f91] cursor-pointer active:scale-95 transition"
+          >
+            <FlipVertical2 className="w-5 h-5" />
+            <span>Flip</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab('analysis');
+              reviewAsideRef.current?.scrollIntoView({ behavior: 'smooth' });
+            }}
+            className="flex flex-col items-center justify-center gap-1 min-h-[44px] text-[11px] font-medium text-[#a89f91] cursor-pointer active:scale-95 transition"
+          >
+            <List className="w-5 h-5" />
+            <span>Moves</span>
+          </button>
+        </div>
+      </nav>
+
+      {/* Mobile Review Options Bottom Sheet */}
+      <MobileBottomSheet
+        open={showMobileOptions}
+        onClose={() => setShowMobileOptions(false)}
+        title="Review Options"
+      >
+        <div className="space-y-1.5">
+          <span className="block font-mono text-[10px] uppercase tracking-wider text-[#756c60]">
+            Coaching Level
+          </span>
+          <div className="grid grid-cols-3 gap-1.5">
+            {(
+              [
+                { id: 'beginner', label: 'Beginner' },
+                { id: 'club', label: 'Club' },
+                { id: 'advanced', label: 'Advanced' },
+              ] as const
+            ).map((lvl) => (
+              <button
+                key={lvl.id}
+                type="button"
+                onClick={() => setSkillLevel(lvl.id)}
+                className={`min-h-[44px] rounded-[4px] border text-xs font-medium cursor-pointer transition ${
+                  skillLevel === lvl.id
+                    ? 'bg-[#c9964a]/20 border-[#c9964a]/50 text-[#ede6d6]'
+                    : 'bg-[#1c1815] border-[#ede6d6]/[0.09] text-[#a89f91]'
+                }`}
+              >
+                {lvl.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            disabled={
+              !currentAnalyzedMove ||
+              currentAnalyzedMove.isCheckmate ||
+              isMakingPuzzle
+            }
+            onClick={() => {
+              handleMakePuzzleFromCurrent();
+              setShowMobileOptions(false);
+            }}
+            className="min-h-[44px] px-3 rounded-[4px] bg-[#1c1815] disabled:opacity-40 border border-[#ede6d6]/[0.09] text-xs font-medium text-[#ede6d6] inline-flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <Puzzle className="w-4 h-4 text-[#c9964a]" />
+            <span>Save Puzzle</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleShowThreats}
+            className={`min-h-[44px] px-3 rounded-[4px] border text-xs font-medium inline-flex items-center justify-center gap-2 cursor-pointer ${
+              showThreats
+                ? 'bg-[#c85a4a]/15 border-[#c85a4a]/45 text-[#e79d92]'
+                : 'bg-[#1c1815] border-[#ede6d6]/[0.09] text-[#ede6d6]'
+            }`}
+          >
+            <ShieldAlert className="w-4 h-4" />
+            <span>Threats: {showThreats ? 'On' : 'Off'}</span>
+          </button>
+
+          {canForkCurrentPosition && (
+            <Link
+              to={forkPlayUrl}
+              onClick={() => setShowMobileOptions(false)}
+              className="min-h-[44px] px-3 rounded-[4px] bg-[#c9964a] text-xs font-semibold text-[#14110e] inline-flex items-center justify-center gap-2"
+            >
+              <Swords className="w-4 h-4" />
+              <span>Play from Here</span>
+            </Link>
+          )}
+
+          <button
+            type="button"
+            onClick={toggleMute}
+            className="min-h-[44px] px-3 rounded-[4px] bg-[#1c1815] border border-[#ede6d6]/[0.09] text-xs font-medium text-[#ede6d6] inline-flex items-center justify-center gap-2 cursor-pointer"
+          >
+            {muted ? (
+              <VolumeX className="w-4 h-4 text-[#756c60]" />
+            ) : (
+              <Volume2 className="w-4 h-4 text-[#c9964a]" />
+            )}
+            <span>Sound: {muted ? 'Off' : 'On'}</span>
+          </button>
+        </div>
+
+        <div className="space-y-1.5">
+          <span className="block font-mono text-[10px] uppercase tracking-wider text-[#756c60]">
+            Board Style
+          </span>
+          <div className="grid grid-cols-2 gap-1.5">
+            {(Object.keys(BOARD_THEMES) as BoardThemeId[]).map((id) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setBoardTheme(id)}
+                className={`min-h-[44px] px-3 rounded-[4px] border text-xs font-medium cursor-pointer transition ${
+                  boardTheme === id
+                    ? 'bg-[#c9964a]/20 border-[#c9964a]/50 text-[#ede6d6]'
+                    : 'bg-[#1c1815] border-[#ede6d6]/[0.09] text-[#a89f91]'
+                }`}
+              >
+                {BOARD_THEMES[id].name}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="space-y-1.5 pt-1 border-t border-[#ede6d6]/[0.08]">
+          <span className="block font-mono text-[10px] uppercase tracking-wider text-[#756c60]">
+            Jump & Export
+          </span>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setIsAutoPlaying(false);
+                goToPly(0);
+                setShowMobileOptions(false);
+              }}
+              className="min-h-[44px] px-3 rounded-[4px] bg-[#1c1815] border border-[#ede6d6]/[0.09] text-xs font-medium text-[#ede6d6] inline-flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <ChevronFirst className="w-4 h-4" />
+              <span>Start of Game</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setIsAutoPlaying(false);
+                goToPly(parsedGame.plies.length);
+                setShowMobileOptions(false);
+              }}
+              className="min-h-[44px] px-3 rounded-[4px] bg-[#1c1815] border border-[#ede6d6]/[0.09] text-xs font-medium text-[#ede6d6] inline-flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <ChevronLast className="w-4 h-4" />
+              <span>End of Game</span>
+            </button>
+            <button
+              type="button"
+              disabled={analyzedMoves.length === 0}
+              onClick={() => {
+                void handleCopyAnnotatedPgn();
+                setShowMobileOptions(false);
+              }}
+              className="min-h-[44px] px-3 rounded-[4px] bg-[#1c1815] disabled:opacity-40 border border-[#ede6d6]/[0.09] text-xs font-medium text-[#ede6d6] inline-flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <Copy className="w-4 h-4 text-[#a89f91]" />
+              <span>{copiedPgn ? 'Copied PGN' : 'Copy PGN'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                void handleCopyFen();
+                setShowMobileOptions(false);
+              }}
+              className="min-h-[44px] px-3 rounded-[4px] bg-[#1c1815] border border-[#ede6d6]/[0.09] text-xs font-medium text-[#ede6d6] inline-flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <Copy className="w-4 h-4 text-[#a89f91]" />
+              <span>{copiedFen ? 'Copied FEN' : 'Copy FEN'}</span>
+            </button>
+            <button
+              type="button"
+              disabled={analyzedMoves.length === 0}
+              onClick={() => {
+                handleDownloadAnnotatedPgn();
+                setShowMobileOptions(false);
+              }}
+              className="min-h-[44px] px-3 rounded-[4px] bg-[#1c1815] disabled:opacity-40 border border-[#ede6d6]/[0.09] text-xs font-medium text-[#ede6d6] inline-flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <Download className="w-4 h-4 text-[#a89f91]" />
+              <span>Download .pgn</span>
+            </button>
+            {parsedGame.meta.link && (
+              <a
+                href={parsedGame.meta.link}
+                target="_blank"
+                rel="noreferrer"
+                className="min-h-[44px] px-3 rounded-[4px] bg-[#1c1815] border border-[#ede6d6]/[0.09] text-xs font-medium text-[#ede6d6] inline-flex items-center justify-center gap-1.5"
+              >
+                <ExternalLink className="w-4 h-4 text-[#a89f91]" />
+                <span>Original Game</span>
+              </a>
+            )}
+          </div>
+        </div>
+      </MobileBottomSheet>
     </div>
   );
 };

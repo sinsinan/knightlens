@@ -32,6 +32,8 @@ export const Navbar: React.FC = () => {
     };
   }, [location.pathname]);
 
+  const isFocusedReview = location.pathname.startsWith('/game/');
+
   const railLinkClass = ({ isActive }: { isActive: boolean }) =>
     `flex items-center justify-between gap-2.5 px-3 py-2 text-[13px] font-medium transition border-l-2 rounded-r-[4px] ${
       isActive
@@ -197,123 +199,156 @@ export const Navbar: React.FC = () => {
         </div>
       </aside>
 
-      {/* Mobile / Tablet Slim Native Top Header */}
-      <header className="lg:hidden bg-[#161311]/95 backdrop-blur-sm border-b border-[#ede6d6]/[0.08] sticky top-0 z-40 pt-safe select-none">
-        <div className="px-4 py-2.5 flex items-center justify-between gap-2">
-          <Link to="/" aria-label="KnightLens Home">
-            <BrandMark showWordmark compact />
-          </Link>
+      {/* Mobile / Tablet Slim Native Top Header (hidden on deep /game/:slug review which has its own back bar) */}
+      {!isFocusedReview && (
+        <header className="lg:hidden bg-[#161311]/95 backdrop-blur-sm border-b border-[#ede6d6]/[0.08] sticky top-0 z-40 pt-safe select-none">
+          <div className="px-3 py-1.5 flex items-center justify-between gap-2">
+            <Link to="/" aria-label="KnightLens Home">
+              <BrandMark showWordmark compact />
+            </Link>
 
-          <div className="flex items-center gap-1.5">
-            <Link
-              to="/learn"
-              title="Chess Basics & Rules"
-              aria-label="Learn Chess"
-              className="inline-flex items-center justify-center w-9 h-9 rounded-[4px] bg-[#1c1815] border border-[#ede6d6]/[0.09] text-[#a89f91] hover:text-[#ede6d6] transition"
-            >
-              <BookOpen className="w-4 h-4" />
-            </Link>
-            <Link
-              to="/import"
-              className="inline-flex items-center gap-1.5 h-9 px-2.5 rounded-[4px] bg-[#1c1815] border border-[#ede6d6]/[0.09] text-xs font-medium text-[#ede6d6]"
-            >
-              <FolderOpen className="w-3.5 h-3.5 text-[#a89f91]" />
-              <span className="max-w-[92px] truncate">
-                {userHandle || 'Import'}
-              </span>
-            </Link>
-            <Link
-              to="/agent"
-              title="Study Plan & Coach Settings"
-              aria-label="Coach Settings"
-              className="relative inline-flex items-center justify-center w-9 h-9 rounded-[4px] bg-[#1c1815] border border-[#ede6d6]/[0.09] text-[#a89f91] hover:text-[#ede6d6] transition"
-            >
-              <Settings className="w-4 h-4" />
-              {hasCustomAgent && (
-                <span
-                  className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[#c9964a]"
-                  aria-hidden="true"
-                />
-              )}
-            </Link>
+            <div className="flex items-center gap-1.5">
+              <NavLink
+                to="/learn"
+                title="Chess Basics & Rules"
+                aria-label="Learn Chess"
+                className={({ isActive }) =>
+                  `inline-flex items-center justify-center w-11 h-11 rounded-[4px] border transition ${
+                    isActive
+                      ? 'bg-[#201c18] border-[#c9964a]/50 text-[#c9964a]'
+                      : 'bg-[#1c1815] border-[#ede6d6]/[0.09] text-[#a89f91] hover:text-[#ede6d6]'
+                  }`
+                }
+              >
+                <BookOpen className="w-4 h-4" />
+              </NavLink>
+              <NavLink
+                to="/import"
+                className={({ isActive }) =>
+                  `inline-flex items-center gap-1.5 h-11 px-3 rounded-[4px] border text-xs font-medium transition ${
+                    isActive
+                      ? 'bg-[#201c18] border-[#c9964a]/50 text-[#c9964a]'
+                      : 'bg-[#1c1815] border-[#ede6d6]/[0.09] text-[#ede6d6]'
+                  }`
+                }
+              >
+                <FolderOpen className="w-3.5 h-3.5 shrink-0 opacity-80" />
+                <span className="max-w-[76px] sm:max-w-[110px] truncate">
+                  {userHandle || 'Import'}
+                </span>
+              </NavLink>
+              <NavLink
+                to="/agent"
+                title="Study Plan & Coach Settings"
+                aria-label="Coach Settings"
+                className={({ isActive }) =>
+                  `relative inline-flex items-center justify-center w-11 h-11 rounded-[4px] border transition ${
+                    isActive
+                      ? 'bg-[#201c18] border-[#c9964a]/50 text-[#c9964a]'
+                      : 'bg-[#1c1815] border-[#ede6d6]/[0.09] text-[#a89f91] hover:text-[#ede6d6]'
+                  }`
+                }
+              >
+                <Settings className="w-4 h-4" />
+                {hasCustomAgent && (
+                  <span
+                    className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-[#c9964a]"
+                    aria-hidden="true"
+                  />
+                )}
+              </NavLink>
+            </div>
           </div>
+        </header>
+      )}
+
+      {/* Mobile Floating Save Toast */}
+      {saveNotice && (
+        <div className="lg:hidden fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] inset-x-4 z-50 pointer-events-none flex justify-center">
+          <Link
+            to="/insights"
+            className="pointer-events-auto inline-flex items-center gap-2 px-3.5 py-2 rounded-[6px] bg-[#161311]/95 backdrop-blur-md border border-[#7fa36b]/45 text-xs font-medium text-[#c5d9b8] shadow-xl max-w-full"
+          >
+            <CheckCircle2 className="w-4 h-4 text-[#7fa36b] shrink-0" />
+            <span className="truncate">{saveNotice}</span>
+          </Link>
         </div>
-      </header>
+      )}
 
-      {/* Mobile / Tablet Fixed Bottom Tab Bar */}
-      <nav
-        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#161311]/95 backdrop-blur-md border-t border-[#ede6d6]/[0.09] pb-safe select-none"
-        aria-label="Mobile Navigation"
-      >
-        <div className="grid grid-cols-5 h-16 max-w-lg mx-auto">
-          <NavLink to="/" end className={bottomTabClass}>
-            {({ isActive }) => (
-              <>
-                {isActive && (
-                  <span className="absolute top-0 inset-x-4 h-0.5 rounded-full bg-[#c9964a]" />
-                )}
-                <Home className="w-5 h-5 stroke-[1.7]" />
-                <span>Home</span>
-              </>
-            )}
-          </NavLink>
+      {/* Mobile / Tablet Fixed Bottom Tab Bar (replaced by Review dock on /game/:slug) */}
+      {!isFocusedReview && (
+        <nav
+          className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#161311]/95 backdrop-blur-md border-t border-[#ede6d6]/[0.09] pb-safe select-none"
+          aria-label="Mobile Navigation"
+        >
+          <div className="grid grid-cols-5 h-16 max-w-lg mx-auto">
+            <NavLink to="/" end className={bottomTabClass}>
+              {({ isActive }) => (
+                <>
+                  {isActive && (
+                    <span className="absolute top-0 inset-x-4 h-0.5 rounded-full bg-[#c9964a]" />
+                  )}
+                  <Home className="w-5 h-5 stroke-[1.7]" />
+                  <span>Home</span>
+                </>
+              )}
+            </NavLink>
 
-          <NavLink to="/games" className={bottomTabClass}>
-            {({ isActive }) => (
-              <>
-                {isActive && (
-                  <span className="absolute top-0 inset-x-4 h-0.5 rounded-full bg-[#c9964a]" />
-                )}
-                <div className="relative">
-                  <Archive className="w-5 h-5 stroke-[1.7]" />
+            <NavLink to="/games" className={bottomTabClass}>
+              {({ isActive }) => (
+                <>
+                  {isActive && (
+                    <span className="absolute top-0 inset-x-4 h-0.5 rounded-full bg-[#c9964a]" />
+                  )}
                   {savedGames.length > 0 && (
-                    <span className="absolute -top-1.5 -right-3 px-1 min-w-[16px] h-4 rounded-full bg-[#241f1a] border border-[#ede6d6]/[0.12] font-mono text-[9px] leading-none flex items-center justify-center text-[#ede6d6] tabular-nums">
+                    <span className="absolute top-1 right-[calc(50%-24px)] px-1 min-w-[16px] h-4 rounded-full bg-[#241f1a] border border-[#ede6d6]/[0.15] font-mono text-[9px] leading-none flex items-center justify-center text-[#ede6d6] tabular-nums z-10">
                       {savedGames.length > 99 ? '99+' : savedGames.length}
                     </span>
                   )}
-                </div>
-                <span>Games</span>
-              </>
-            )}
-          </NavLink>
+                  <Archive className="w-5 h-5 stroke-[1.7]" />
+                  <span>Games</span>
+                </>
+              )}
+            </NavLink>
 
-          <NavLink to="/play" className={bottomTabClass}>
-            {({ isActive }) => (
-              <>
-                {isActive && (
-                  <span className="absolute top-0 inset-x-4 h-0.5 rounded-full bg-[#c9964a]" />
-                )}
-                <Swords className="w-5 h-5 stroke-[1.7]" />
-                <span>Play</span>
-              </>
-            )}
-          </NavLink>
+            <NavLink to="/play" className={bottomTabClass}>
+              {({ isActive }) => (
+                <>
+                  {isActive && (
+                    <span className="absolute top-0 inset-x-4 h-0.5 rounded-full bg-[#c9964a]" />
+                  )}
+                  <Swords className="w-5 h-5 stroke-[1.7]" />
+                  <span>Play</span>
+                </>
+              )}
+            </NavLink>
 
-          <NavLink to="/puzzles" className={bottomTabClass}>
-            {({ isActive }) => (
-              <>
-                {isActive && (
-                  <span className="absolute top-0 inset-x-4 h-0.5 rounded-full bg-[#c9964a]" />
-                )}
-                <Puzzle className="w-5 h-5 stroke-[1.7]" />
-                <span>Puzzles</span>
-              </>
-            )}
-          </NavLink>
+            <NavLink to="/puzzles" className={bottomTabClass}>
+              {({ isActive }) => (
+                <>
+                  {isActive && (
+                    <span className="absolute top-0 inset-x-4 h-0.5 rounded-full bg-[#c9964a]" />
+                  )}
+                  <Puzzle className="w-5 h-5 stroke-[1.7]" />
+                  <span>Puzzles</span>
+                </>
+              )}
+            </NavLink>
 
-          <NavLink to="/insights" className={bottomTabClass}>
-            {({ isActive }) => (
-              <>
-                {isActive && (
-                  <span className="absolute top-0 inset-x-4 h-0.5 rounded-full bg-[#c9964a]" />
-                )}
-                <TrendingUp className="w-5 h-5 stroke-[1.7]" />
-                <span>Progress</span>
-              </>
-            )}
-          </NavLink>
-        </div>
-      </nav>
+            <NavLink to="/insights" className={bottomTabClass}>
+              {({ isActive }) => (
+                <>
+                  {isActive && (
+                    <span className="absolute top-0 inset-x-4 h-0.5 rounded-full bg-[#c9964a]" />
+                  )}
+                  <TrendingUp className="w-5 h-5 stroke-[1.7]" />
+                  <span>Progress</span>
+                </>
+              )}
+            </NavLink>
+          </div>
+        </nav>
+      )}
     </>
   );
 };

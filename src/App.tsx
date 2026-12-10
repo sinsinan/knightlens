@@ -1,6 +1,6 @@
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { Loader2 } from 'lucide-react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Navbar } from './components/Navbar';
 import { GameVaultProvider } from './context/GameVaultContext';
@@ -40,12 +40,30 @@ const RouteLoadingFallback = () => (
   </div>
 );
 
+const ScrollToTop = () => {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+};
+
 export function App() {
+  const { pathname } = useLocation();
+  const isFocusedReview = pathname.startsWith('/game/');
+  const hideMobileFooter =
+    isFocusedReview || pathname === '/play' || pathname === '/puzzles';
+
   return (
     <GameVaultProvider>
-      <div className="min-h-screen bg-[#12100e] text-[#ede6d6] flex flex-col lg:flex-row">
+      <ScrollToTop />
+      <div className="min-h-dvh bg-[#12100e] text-[#ede6d6] flex flex-col lg:flex-row">
         <Navbar />
-        <div className="flex-1 min-w-0 flex flex-col pb-20 lg:pb-0">
+        <div
+          className={`flex-1 min-w-0 flex flex-col ${
+            isFocusedReview ? 'pb-dock-safe lg:pb-0' : 'pb-nav-safe lg:pb-0'
+          }`}
+        >
           <div className="flex-1">
             <ErrorBoundary>
               <Suspense fallback={<RouteLoadingFallback />}>
@@ -65,9 +83,11 @@ export function App() {
               </Suspense>
             </ErrorBoundary>
           </div>
-          <footer className="lg:hidden border-t border-[#ede6d6]/[0.07] bg-[#161311] px-4 py-3 text-center text-[11px] text-[#756c60]">
-            KnightLens · Open-source chess study (GPL-3.0) · Not affiliated with Chess.com or Lichess.
-          </footer>
+          {!hideMobileFooter && (
+            <footer className="lg:hidden border-t border-[#ede6d6]/[0.07] bg-[#161311] px-4 py-3 text-center text-[11px] text-[#756c60]">
+              KnightLens · Open-source chess study (GPL-3.0) · Not affiliated with Chess.com or Lichess.
+            </footer>
+          )}
         </div>
       </div>
     </GameVaultProvider>

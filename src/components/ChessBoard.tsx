@@ -87,7 +87,10 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
   const boardRef = useRef<HTMLDivElement>(null);
   const [selectedSquare, setSelectedSquare] = useState<string | null>(null);
   const [draggingFrom, setDraggingFrom] = useState<string | null>(null);
+  const [isDragActive, setIsDragActive] = useState(false);
+  const [isTouchDrag, setIsTouchDrag] = useState(false);
   const [dragPos, setDragPos] = useState<{ x: number; y: number } | null>(null);
+  const [dragOverSq, setDragOverSq] = useState<string | null>(null);
   const [pendingPromotion, setPendingPromotion] = useState<{
     from: string;
     to: string;
@@ -100,13 +103,28 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
     () => new Set(),
   );
   const rightClickStart = useRef<string | null>(null);
+  const dragOriginRef = useRef<{
+    x: number;
+    y: number;
+    sq: string;
+    wasAlreadySelected: boolean;
+    pointerType: string;
+  } | null>(null);
 
   const colors = BOARD_THEMES[theme];
 
+  const resetDragState = () => {
+    setDraggingFrom(null);
+    setIsDragActive(false);
+    setIsTouchDrag(false);
+    setDragPos(null);
+    setDragOverSq(null);
+    dragOriginRef.current = null;
+  };
+
   useEffect(() => {
     setSelectedSquare(null);
-    setDraggingFrom(null);
-    setDragPos(null);
+    resetDragState();
     setPendingPromotion(null);
   }, [fen]);
 
@@ -181,6 +199,7 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
     e: React.PointerEvent<HTMLDivElement>,
     sq: string,
   ) => {
+    if (!e.isPrimary) return;
     if (e.button === 2) {
       rightClickStart.current = sq;
       return;
@@ -203,9 +222,20 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
 
     const piece = chess.get(sq as Square);
     if (piece && piece.color === chess.turn()) {
+      const wasAlreadySelected = selectedSquare === sq;
       setSelectedSquare(sq);
       setDraggingFrom(sq);
+      setIsDragActive(false);
+      setIsTouchDrag(e.pointerType === 'touch');
       setDragPos({ x: e.clientX, y: e.clientY });
+      setDragOverSq(null);
+      dragOriginRef.current = {
+        x: e.clientX,
+        y: e.clientY,
+        sq,
+        wasAlreadySelected,
+        pointerType: e.pointerType,
+      };
       (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
     } else {
       setSelectedSquare(null);
@@ -213,11 +243,25 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!draggingFrom) return;
+    if (!e.isPrimary || !draggingFrom || !dragOriginRef.current) return;
+    const dx = e.clientX - dragOriginRef.current.x;
+    const dy = e.clientY - dragOriginRef.current.y;
+    const active = isDragActive || Math.hypot(dx, dy) > 6;
+    if (active && !isDragActive) {
+      setIsDragActive(true);
+    }
     setDragPos({ x: e.clientX, y: e.clientY });
+    if (active) {
+      const hitY =
+        dragOriginRef.current.pointerType === 'touch'
+          ? e.clientY - 34
+          : e.clientY;
+      setDragOverSq(clientToSquare(e.clientX, hitY));
+    }
   };
 
   const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!e.isPrimary) return;
     if (e.button === 2 && rightClickStart.current) {
       const endSq = clientToSquare(e.clientX, e.clientY);
       const startSq = rightClickStart.current;
@@ -246,14 +290,23 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
     }
 
     if (!draggingFrom) return;
-    const dropSq = clientToSquare(e.clientX, e.clientY);
+    const origin = dragOriginRef.current;
+    const wasDragging = isDragActive;
+    const hitY = origin?.pointerType === 'touch' && wasDragging ? e.clientY - 34 : e.clientY;
+    const dropSq = clientToSquare(e.clientX, hitY);
     const fromSq = draggingFrom;
-    setDraggingFrom(null);
-    setDragPos(null);
+    resetDragState();
 
-    if (dropSq && dropSq !== fromSq) {
+    if (wasDragging && dropSq && dropSq !== fromSq) {
       tryMove(fromSq, dropSq);
+    } else if (!wasDragging && origin?.wasAlreadySelected && dropSq === fromSq) {
+      setSelectedSquare(null);
     }
+  };
+
+  const handlePointerCancel = () => {
+    rightClickStart.current = null;
+    resetDragState();
   };
 
   const draggingPiece = draggingFrom ? chess.get(draggingFrom as Square) : null;
@@ -314,7 +367,10 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
       onContextMenu={(e) => e.preventDefault()}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
-      className="relative aspect-square w-full select-none rounded-[4px] overflow-hidden shadow-[0_16px_40px_rgba(0,0,0,0.55)] ring-1 ring-[#ede6d6]/15 touch-none"
+      onPointerCancel={handlePointerCancel}
+      className={`relative aspect-square w-full select-none rounded-[4px] overflow-hidden shadow-[0_16px_40px_rgba(0,0,0,0.55)] ring-1 ring-[#ede6d6]/15 ${
+        interactive ? 'touch-none' : 'touch-pan-y'
+      }`}
     >
       <div className="grid grid-cols-8 grid-rows-8 w-full h-full">
         {displayRows.map((rank, rIdx) =>
@@ -375,6 +431,10 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
                   <div className="absolute inset-0 ring-inset ring-4 ring-[#eab308] bg-[#eab308]/25 animate-pulse pointer-events-none z-20" />
                 )}
 
+                {isDragActive && dragOverSq === sq && sq !== draggingFrom && (
+                  <div className="absolute inset-0 ring-inset ring-[3px] ring-[#c9964a]/85 pointer-events-none z-25" />
+                )}
+
                 {isThreatSquare && (
                   <>
                     <div className="absolute inset-0 ring-inset ring-[3px] ring-[#c85a4a]/80 pointer-events-none z-20" />
@@ -405,7 +465,7 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
                   </span>
                 )}
 
-                {piece && !(draggingFrom === sq && dragPos) && (
+                {piece && !(isDragActive && draggingFrom === sq && dragPos) && (
                   <div className="w-[84%] h-[84%] z-10 pointer-events-none transition-transform duration-100">
                     <ChessPiece
                       color={piece.color}
@@ -423,7 +483,7 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
                 )}
 
                 {showBadge && classification && (
-                  <div className="absolute -top-0.5 -right-0.5 z-30 pointer-events-none p-0.5">
+                  <div className="absolute top-0.5 right-0.5 z-30 pointer-events-none">
                     <ClassificationBadge
                       classification={classification}
                       size="sm"
@@ -478,10 +538,13 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
       </svg>
 
       {/* Dragged floating piece */}
-      {draggingFrom && dragPos && draggingPiece && (
+      {isDragActive && draggingFrom && dragPos && draggingPiece && (
         <div
-          className="fixed z-50 pointer-events-none -translate-x-1/2 -translate-y-1/2 w-14 h-14 sm:w-16 sm:h-16"
-          style={{ left: dragPos.x, top: dragPos.y }}
+          className="fixed z-50 pointer-events-none -translate-x-1/2 -translate-y-1/2 w-16 h-16"
+          style={{
+            left: dragPos.x,
+            top: dragPos.y - (isTouchDrag ? 40 : 0),
+          }}
         >
           <ChessPiece
             color={draggingPiece.color}
@@ -492,29 +555,46 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
 
       {/* Pawn Promotion Picker */}
       {pendingPromotion && (
-        <div className="absolute inset-0 z-40 bg-black/55 flex items-center justify-center">
-          <div className="bg-[#161311] border border-[#ede6d6]/15 rounded-md p-3 shadow-2xl flex items-center gap-2">
-            {(['q', 'r', 'b', 'n'] as PieceType[]).map((promo) => (
-              <button
-                key={promo}
-                type="button"
-                onClick={() => {
-                  onUserMove?.(
-                    pendingPromotion.from,
-                    pendingPromotion.to,
-                    promo,
-                  );
-                  setPendingPromotion(null);
-                }}
-                className="w-12 h-12 rounded-[4px] bg-[#1c1815] hover:bg-[#25201b] border border-[#ede6d6]/12 p-1.5 cursor-pointer transition"
-              >
-                <ChessPiece color={pendingPromotion.color} type={promo} />
-              </button>
-            ))}
+        <div
+          className="absolute inset-0 z-40 bg-black/60 flex items-center justify-center p-3"
+          onClick={() => setPendingPromotion(null)}
+        >
+          <div
+            className="bg-[#161311] border border-[#ede6d6]/15 rounded-md p-3 shadow-2xl flex flex-col items-stretch gap-2.5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center gap-2">
+              {(['q', 'r', 'b', 'n'] as PieceType[]).map((promo) => {
+                const labels: Record<string, string> = {
+                  q: 'Queen',
+                  r: 'Rook',
+                  b: 'Bishop',
+                  n: 'Knight',
+                };
+                return (
+                  <button
+                    key={promo}
+                    type="button"
+                    aria-label={`Promote to ${labels[promo]}`}
+                    onClick={() => {
+                      onUserMove?.(
+                        pendingPromotion.from,
+                        pendingPromotion.to,
+                        promo,
+                      );
+                      setPendingPromotion(null);
+                    }}
+                    className="w-14 h-14 rounded-[4px] bg-[#1c1815] hover:bg-[#25201b] border border-[#ede6d6]/12 p-2 cursor-pointer transition active:scale-95"
+                  >
+                    <ChessPiece color={pendingPromotion.color} type={promo} />
+                  </button>
+                );
+              })}
+            </div>
             <button
               type="button"
               onClick={() => setPendingPromotion(null)}
-              className="ml-1 px-2 py-1 text-xs text-[#a89f91] hover:text-[#ede6d6] cursor-pointer"
+              className="w-full min-h-[44px] rounded-[4px] bg-[#1c1815] hover:bg-[#25201b] border border-[#ede6d6]/[0.08] text-xs font-medium text-[#a89f91] hover:text-[#ede6d6] cursor-pointer transition"
             >
               Cancel
             </button>

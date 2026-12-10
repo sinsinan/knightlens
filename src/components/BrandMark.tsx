@@ -16,7 +16,7 @@ export const BrandMark: React.FC<BrandMarkProps> = ({
   const boxSize = compact ? 'w-8 h-8' : 'w-9 h-9';
 
   return (
-    <div className="inline-flex items-center gap-3 shrink-0 group">
+    <div className={`inline-flex items-center ${compact ? 'gap-2 sm:gap-3' : 'gap-3'} shrink-0 group`}>
       <div
         className={`${boxSize} relative flex items-center justify-center rounded-[5px] bg-[#12100e] border border-[#c9964a]/45 group-hover:border-[#c9964a]/80 transition shrink-0`}
       >

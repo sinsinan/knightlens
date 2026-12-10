@@ -1,6 +1,6 @@
 {
   "name": "knightlens",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Open-source, local-first chess study and post-game Stockfish WASM analysis studio.",
   "license": "GPL-3.0-only",
   "keywords": [

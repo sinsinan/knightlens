@@ -186,32 +186,60 @@ export const LearnPage: React.FC = () => {
   });
 
   return (
-    <main className="max-w-[1160px] w-full mx-auto px-4 sm:px-8 py-6 sm:py-8 space-y-6">
+    <main className="max-w-[1160px] w-full mx-auto px-3 sm:px-8 py-3 sm:py-8 space-y-3 sm:space-y-6">
       {/* Open Editorial Header */}
-      <header className="border-b border-[#ede6d6]/[0.09] pb-5 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
-        <div className="space-y-1.5">
+      <header className="border-b border-[#ede6d6]/[0.09] pb-3 sm:pb-5 flex flex-col md:flex-row md:items-end md:justify-between gap-3 sm:gap-4">
+        <div className="space-y-1 sm:space-y-1.5">
           <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#c9964a]">
             5 SHORT CHAPTERS · PLAY TO SOLVE
           </div>
-          <h1 className="font-serif text-3xl sm:text-4xl font-medium tracking-[-0.02em] text-[#ede6d6]">
+          <h1 className="font-serif text-2xl sm:text-4xl font-medium tracking-[-0.02em] text-[#ede6d6]">
             Chess Fundamentals
           </h1>
-          <p className="text-sm text-[#a89f91] max-w-2xl">
+          <p className="hidden sm:block text-sm text-[#a89f91] max-w-2xl">
             Short, hands-on drills to cut out blunders, spot simple tactics, and play confident opening moves.
           </p>
         </div>
 
         <Link
           to="/puzzles"
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[4px] bg-[#c9964a] hover:bg-[#d9aa63] text-xs font-semibold text-[#14110e] transition shrink-0"
+          className="inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-0 px-3.5 py-2.5 sm:py-2 rounded-[4px] bg-[#c9964a] hover:bg-[#d9aa63] text-xs font-semibold text-[#14110e] transition shrink-0 w-full sm:w-auto"
         >
           <span>Try Beginner Puzzles</span>
           <ArrowRight className="w-3.5 h-3.5" />
         </Link>
       </header>
 
-      {/* Piece Values Hairline Strip */}
-      <section className="grid grid-cols-3 sm:grid-cols-6 border-b border-[#ede6d6]/[0.09] divide-x divide-[#ede6d6]/[0.07]">
+      {/* Mobile Collapsible Piece Values Reference (keeps board above fold) */}
+      <details className="lg:hidden border-b border-[#ede6d6]/[0.08] pb-2.5">
+        <summary className="min-h-[40px] flex items-center justify-between text-xs font-medium text-[#a89f91] cursor-pointer list-none">
+          <span>Piece Values Reference (P=1, N/B=3, R=5, Q=9)</span>
+          <span className="font-mono text-[10px] text-[#c9964a]">Show</span>
+        </summary>
+        <div className="grid grid-cols-3 gap-2 pt-2">
+          {PIECE_VALUES_LIST.map((p) => (
+            <div
+              key={p.type}
+              className="rounded-[4px] bg-[#161311] border border-[#ede6d6]/[0.08] py-2 px-2 flex items-center gap-1.5"
+            >
+              <div className="w-6 h-6 shrink-0">
+                <ChessPiece color="w" type={p.type} />
+              </div>
+              <div className="min-w-0">
+                <div className="text-[11px] font-medium text-[#ede6d6] truncate">
+                  {p.name}
+                </div>
+                <div className="font-mono text-[10px] text-[#c9964a]">
+                  {p.pts}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </details>
+
+      {/* Desktop Piece Values Hairline Strip */}
+      <section className="hidden lg:grid grid-cols-6 border-b border-[#ede6d6]/[0.09] divide-x divide-[#ede6d6]/[0.07]">
         {PIECE_VALUES_LIST.map((p) => (
           <div key={p.type} className="py-3 px-2.5 flex items-center gap-2.5">
             <div className="w-7 h-7 shrink-0">
@@ -227,9 +255,56 @@ export const LearnPage: React.FC = () => {
         ))}
       </section>
 
+      {/* Mobile Horizontal Chapter Selector + Live Goal & Feedback Above Board */}
+      <div className="lg:hidden space-y-2.5">
+        <div className="flex flex-nowrap overflow-x-auto no-scrollbar gap-1 -mx-3 px-3 border-b border-[#ede6d6]/[0.08]">
+          {LESSONS.map((l, idx) => {
+            const active = idx === lessonIdx;
+            return (
+              <button
+                key={l.id}
+                type="button"
+                onClick={() => selectLesson(idx)}
+                className={`shrink-0 whitespace-nowrap min-h-[44px] px-3 py-2 text-xs font-medium cursor-pointer border-b-2 transition flex items-center ${
+                  active
+                    ? 'text-[#ede6d6] border-[#c9964a]'
+                    : 'text-[#756c60] hover:text-[#a89f91] border-transparent'
+                }`}
+              >
+                <span className="font-mono text-[10px] mr-1.5 text-[#c9964a]">
+                  0{idx + 1}
+                </span>
+                {l.title.replace(/^\d+\.\s*/, '')}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="rounded-[5px] bg-[#161311] border border-[#ede6d6]/[0.09] px-3 py-2.5 space-y-1.5">
+          {status === 'solved' ? (
+            <div className="flex items-start gap-2 text-xs text-[#c5d9b8]">
+              <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-[#7fa36b]" />
+              <span>{lesson.successMessage}</span>
+            </div>
+          ) : status === 'wrong' ? (
+            <div className="flex items-center gap-2 text-xs text-[#e79d92]">
+              <XCircle className="w-4 h-4 shrink-0 text-[#c85a4a]" />
+              <span>
+                <strong className="font-mono">{wrongSan}</strong> doesn&apos;t solve the goal — try another move.
+              </span>
+            </div>
+          ) : (
+            <div className="flex items-start gap-2 text-xs text-[#ede6d6]">
+              <ShieldAlert className="w-4 h-4 text-[#c9964a] shrink-0 mt-0.5" />
+              <span className="font-medium leading-snug">{lesson.goalPrompt}</span>
+            </div>
+          )}
+        </div>
+      </div>
+
       {/* Interactive Board + Numbered Chapter Guide */}
-      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,540px)_minmax(0,1fr)] gap-8 items-start">
-        <div className="w-full max-w-[540px] mx-auto space-y-2">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,540px)_minmax(0,1fr)] gap-5 lg:gap-8 items-start">
+        <div className="w-full max-w-[540px] mx-auto space-y-2.5">
           <ChessBoard
             fen={fen}
             flipped={false}
@@ -241,11 +316,49 @@ export const LearnPage: React.FC = () => {
             interactive={status !== 'solved'}
             onUserMove={handleMove}
           />
+
+          {/* Mobile Action Bar directly under board */}
+          <div className="lg:hidden flex flex-wrap items-center gap-2">
+            {lesson.hintSquare && status !== 'solved' && (
+              <button
+                type="button"
+                onClick={() => setShowHint(true)}
+                className="flex-1 min-h-[44px] px-3 rounded-[4px] bg-[#161311] border border-[#ede6d6]/[0.1] text-xs font-medium text-[#c9964a] cursor-pointer"
+              >
+                Highlight Piece
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => selectLesson(lessonIdx)}
+              className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1 px-3 rounded-[4px] bg-[#161311] border border-[#ede6d6]/[0.1] text-xs font-medium text-[#ede6d6] cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              Reset
+            </button>
+            <Link
+              to={practiceUrl}
+              className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1 px-3 rounded-[4px] bg-[#161311] border border-[#ede6d6]/[0.1] text-xs font-medium text-[#a89f91]"
+            >
+              <Swords className="w-3.5 h-3.5 text-[#c9964a]" />
+              Practice
+            </Link>
+            {lessonIdx < LESSONS.length - 1 && (
+              <button
+                type="button"
+                onClick={() => selectLesson(lessonIdx + 1)}
+                className="w-full min-h-[44px] inline-flex items-center justify-center gap-1 px-3.5 rounded-[4px] bg-[#c9964a] text-xs font-semibold text-[#14110e] cursor-pointer"
+              >
+                Next Chapter
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
         </div>
 
-        <section className="space-y-5">
-          {/* Chapter Selector */}
-          <div className="border-b border-[#ede6d6]/[0.08] flex flex-wrap gap-1">
+        <section className="space-y-4 lg:space-y-5">
+          {/* Desktop Chapter Selector */}
+          <div className="hidden lg:flex border-b border-[#ede6d6]/[0.08] flex-wrap gap-1">
             {LESSONS.map((l, idx) => {
               const active = idx === lessonIdx;
               return (
@@ -268,8 +381,8 @@ export const LearnPage: React.FC = () => {
             })}
           </div>
 
-          <div className="space-y-3">
-            <h2 className="font-serif text-2xl font-medium text-[#ede6d6]">
+          <div className="space-y-2 sm:space-y-3">
+            <h2 className="font-serif text-xl sm:text-2xl font-medium text-[#ede6d6]">
               {lesson.title}
             </h2>
             <p className="text-sm text-[#a89f91] leading-relaxed">
@@ -288,7 +401,7 @@ export const LearnPage: React.FC = () => {
             ))}
           </ul>
 
-          <div className="bg-[#161311] rounded-md border border-[#ede6d6]/[0.09] p-4 space-y-3">
+          <div className="hidden lg:block bg-[#161311] rounded-md border border-[#ede6d6]/[0.09] p-4 space-y-3">
             <div className="flex items-start gap-2.5">
               <ShieldAlert className="w-4 h-4 text-[#c9964a] shrink-0 mt-0.5" />
               <p className="text-sm font-medium text-[#ede6d6] leading-relaxed">

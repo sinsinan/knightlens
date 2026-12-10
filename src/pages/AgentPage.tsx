@@ -110,7 +110,7 @@ export const AgentPage: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.85fr)] gap-8 items-start">
         {/* Left: Personal Study Plan */}
         <section className="space-y-3 lg:order-1">
-          <div className="flex items-baseline justify-between gap-2 pb-1">
+          <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0.5 sm:gap-2 pb-1">
             <h2 className="font-serif text-xl font-medium text-[#ede6d6]">
               Personal Study Plan
             </h2>
@@ -126,6 +126,7 @@ export const AgentPage: React.FC = () => {
               userHandle,
             }}
             contextKey={`agent-studio:${config.provider}:${config.model}:${insights.totalGames}:${insights.reviewedGames}`}
+            hideSettingsLink
           />
         </section>
 
@@ -133,8 +134,9 @@ export const AgentPage: React.FC = () => {
         <section className="bg-[#161311] rounded-md border border-[#ede6d6]/[0.09] p-4 sm:p-5 space-y-4 lg:order-2">
           <button
             type="button"
+            aria-expanded={showExternalProviders}
             onClick={() => setShowExternalProviders((prev) => !prev)}
-            className="w-full flex items-start justify-between gap-3 text-left cursor-pointer"
+            className="w-full min-h-[44px] flex items-start justify-between gap-3 text-left cursor-pointer"
           >
             <div className="space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
@@ -207,7 +209,7 @@ export const AgentPage: React.FC = () => {
                         setConfig({ ...config, baseUrl: e.target.value })
                       }
                       placeholder={activePreset.defaultBaseUrl}
-                      className="w-full px-3 py-2 rounded-[4px] bg-[#12100e] border border-[#ede6d6]/[0.1] text-xs text-[#ede6d6] focus:outline-none focus:border-[#c9964a]"
+                      className="w-full min-h-[44px] sm:min-h-0 px-3 py-2.5 sm:py-2 rounded-[4px] bg-[#12100e] border border-[#ede6d6]/[0.1] text-base sm:text-xs text-[#ede6d6] focus:outline-none focus:border-[#c9964a]"
                     />
                   </div>
                 )}
@@ -224,10 +226,10 @@ export const AgentPage: React.FC = () => {
                         setConfig({ ...config, model: e.target.value })
                       }
                       placeholder={activePreset.defaultModel}
-                      className="w-full px-3 py-2 rounded-[4px] bg-[#12100e] border border-[#ede6d6]/[0.1] text-xs text-[#ede6d6] focus:outline-none focus:border-[#c9964a]"
+                      className="w-full min-h-[44px] sm:min-h-0 px-3 py-2.5 sm:py-2 rounded-[4px] bg-[#12100e] border border-[#ede6d6]/[0.1] text-base sm:text-xs text-[#ede6d6] focus:outline-none focus:border-[#c9964a]"
                     />
 
-                    <div className="flex flex-wrap gap-1.5 mt-1.5">
+                    <div className="flex flex-wrap gap-2 sm:gap-1.5 mt-2 sm:mt-1.5">
                       {(detectedModels.length > 0
                         ? detectedModels
                         : activePreset.modelExamples
@@ -238,7 +240,7 @@ export const AgentPage: React.FC = () => {
                             key={m}
                             type="button"
                             onClick={() => setConfig({ ...config, model: m })}
-                            className={`px-2 py-0.5 rounded-[3px] font-mono text-[10px] cursor-pointer border ${
+                            className={`min-h-[38px] sm:min-h-0 px-3 py-2 sm:px-2 sm:py-0.5 rounded-[3px] font-mono text-xs sm:text-[10px] cursor-pointer border ${
                               config.model === m
                                 ? 'bg-[#c9964a]/20 border-[#c9964a]/50 text-[#ede6d6]'
                                 : 'bg-[#12100e] border-[#ede6d6]/[0.09] text-[#a89f91] hover:text-[#ede6d6]'
@@ -271,18 +273,19 @@ export const AgentPage: React.FC = () => {
                             ? 'AIza... or GEMINI_API_KEY in env'
                             : 'sk-... or OPENAI_API_KEY in env'
                         }
-                        className="w-full pl-3 pr-9 py-2 rounded-[4px] bg-[#12100e] border border-[#ede6d6]/[0.1] text-xs text-[#ede6d6] focus:outline-none focus:border-[#c9964a]"
+                        className="w-full min-h-[44px] sm:min-h-0 pl-3 pr-12 sm:pr-9 py-2.5 sm:py-2 rounded-[4px] bg-[#12100e] border border-[#ede6d6]/[0.1] text-base sm:text-xs text-[#ede6d6] focus:outline-none focus:border-[#c9964a]"
                       />
                       <button
                         type="button"
                         onClick={() => setShowKey((s) => !s)}
                         title={showKey ? 'Hide API key' : 'Show API key'}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#756c60] hover:text-[#ede6d6] cursor-pointer"
+                        aria-label={showKey ? 'Hide API key' : 'Show API key'}
+                        className="absolute right-0 top-0 bottom-0 w-11 sm:w-9 flex items-center justify-center text-[#756c60] hover:text-[#ede6d6] cursor-pointer"
                       >
                         {showKey ? (
-                          <EyeOff className="w-3.5 h-3.5" />
+                          <EyeOff className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                         ) : (
-                          <Eye className="w-3.5 h-3.5" />
+                          <Eye className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                         )}
                       </button>
                     </div>
@@ -309,7 +312,7 @@ export const AgentPage: React.FC = () => {
                           setConfig(next);
                           saveAgentConfig(next);
                         }}
-                        className={`py-1.5 rounded-[4px] text-xs font-medium cursor-pointer border transition ${
+                        className={`min-h-[44px] sm:min-h-0 py-2.5 sm:py-1.5 rounded-[4px] text-xs font-medium cursor-pointer border transition ${
                           config.coachStyle === st.id
                             ? 'bg-[#c9964a] border-[#c9964a] text-[#14110e]'
                             : 'bg-[#12100e] border-[#ede6d6]/[0.09] text-[#a89f91] hover:bg-[#1c1815] hover:text-[#ede6d6]'
@@ -324,7 +327,7 @@ export const AgentPage: React.FC = () => {
                 <div className="flex flex-wrap items-center gap-2 pt-2">
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[4px] bg-[#c9964a] hover:bg-[#d9aa63] text-xs font-semibold text-[#14110e] cursor-pointer transition"
+                    className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-0 px-4 py-2.5 sm:py-2 rounded-[4px] bg-[#c9964a] hover:bg-[#d9aa63] text-xs font-semibold text-[#14110e] cursor-pointer transition"
                   >
                     {savedToast ? (
                       <>
@@ -340,7 +343,7 @@ export const AgentPage: React.FC = () => {
                     type="button"
                     disabled={isTesting}
                     onClick={handleTest}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[4px] bg-[#1c1815] hover:bg-[#25201b] disabled:opacity-55 border border-[#ede6d6]/[0.1] text-xs font-medium text-[#ede6d6] cursor-pointer transition"
+                    className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-0 px-4 py-2.5 sm:py-2 rounded-[4px] bg-[#1c1815] hover:bg-[#25201b] disabled:opacity-55 border border-[#ede6d6]/[0.1] text-xs font-medium text-[#ede6d6] cursor-pointer transition"
                   >
                     {isTesting ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin text-[#c9964a]" />

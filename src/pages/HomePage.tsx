@@ -39,14 +39,14 @@ export const HomePage: React.FC = () => {
       : 'OPEN-SOURCE CHESS STUDY';
 
   return (
-    <main className="max-w-[1160px] w-full mx-auto px-4 sm:px-8 py-6 sm:py-8 space-y-6">
+    <main className="max-w-[1160px] w-full mx-auto px-4 sm:px-8 py-4 sm:py-8 space-y-5 sm:space-y-6">
       {/* Open Editorial Masthead */}
-      <header className="border-b border-[#ede6d6]/[0.09] pb-6 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5">
-        <div className="space-y-2">
+      <header className="border-b border-[#ede6d6]/[0.09] pb-4 sm:pb-6 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-3.5 sm:gap-5">
+        <div className="space-y-1.5 sm:space-y-2">
           <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#c9964a]">
             {eyebrow}
           </div>
-          <h1 className="font-serif text-3xl sm:text-4xl font-medium tracking-[-0.02em] text-[#ede6d6] leading-tight">
+          <h1 className="font-serif text-2xl sm:text-4xl font-medium tracking-[-0.02em] text-[#ede6d6] leading-tight">
             {userHandle
               ? `Welcome back, ${userHandle}`
               : 'Improve at Chess, One Game at a Time'}
@@ -65,16 +65,16 @@ export const HomePage: React.FC = () => {
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-2.5 w-full sm:w-auto shrink-0">
           {userHandle && (
             <button
               type="button"
               disabled={isSyncing}
               onClick={() => syncChessCom()}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-[4px] bg-[#c9964a] hover:bg-[#d9aa63] disabled:opacity-55 text-[#14110e] font-semibold text-xs cursor-pointer transition"
+              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 min-h-[44px] sm:min-h-0 px-4 py-2.5 sm:px-3.5 sm:py-2 rounded-[4px] bg-[#c9964a] hover:bg-[#d9aa63] disabled:opacity-55 text-[#14110e] font-semibold text-sm sm:text-xs cursor-pointer transition"
             >
               <RefreshCw
-                className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`}
+                className={`w-4 h-4 sm:w-3.5 sm:h-3.5 ${isSyncing ? 'animate-spin' : ''}`}
               />
               {isSyncing ? 'Syncing...' : 'Sync Games'}
             </button>
@@ -82,9 +82,9 @@ export const HomePage: React.FC = () => {
 
           <Link
             to="/import"
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-[4px] bg-[#161311] hover:bg-[#1c1815] text-[#ede6d6] font-medium text-xs border border-[#ede6d6]/[0.12] transition"
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 min-h-[44px] sm:min-h-0 px-4 py-2.5 sm:px-3.5 sm:py-2 rounded-[4px] bg-[#161311] hover:bg-[#1c1815] text-[#ede6d6] font-medium text-sm sm:text-xs border border-[#ede6d6]/[0.12] transition"
           >
-            <FolderOpen className="w-3.5 h-3.5 text-[#a89f91]" />
+            <FolderOpen className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[#a89f91]" />
             Import / Sync
           </Link>
         </div>
@@ -144,12 +144,15 @@ export const HomePage: React.FC = () => {
       {skillLevel === 'beginner' && (
         <Link
           to="/learn"
-          className="border-b border-[#ede6d6]/[0.08] py-3 flex items-center justify-between gap-3 group hover:bg-[#161311]/40 transition px-1"
+          className="border-b border-[#ede6d6]/[0.08] min-h-[44px] py-3 flex items-center justify-between gap-3 group hover:bg-[#161311]/40 transition px-1"
         >
           <div className="flex items-center gap-2.5 min-w-0">
             <BookOpen className="w-4 h-4 text-[#c9964a] shrink-0" />
-            <span className="text-xs sm:text-sm text-[#ede6d6] truncate">
-              New to chess or cutting out blunders? Try the 5-minute{' '}
+            <span className="text-xs sm:text-sm text-[#ede6d6] leading-snug">
+              <span className="hidden sm:inline">
+                New to chess or cutting out blunders?{' '}
+              </span>
+              Try the 5-minute{' '}
               <span className="font-medium underline decoration-[#c9964a]/50 underline-offset-4">
                 Chess Basics
               </span>
@@ -163,8 +166,8 @@ export const HomePage: React.FC = () => {
       )}
 
       {/* Compact Inline Stat Ledger */}
-      <section className="grid grid-cols-2 sm:grid-cols-4 border-b border-[#ede6d6]/[0.08] divide-y sm:divide-y-0 sm:divide-x divide-[#ede6d6]/[0.08]">
-        <div className="py-3.5 sm:pr-5">
+      <section className="grid grid-cols-2 sm:grid-cols-4 border-b border-[#ede6d6]/[0.08] sm:divide-x divide-[#ede6d6]/[0.08]">
+        <div className="py-3 pr-3 sm:py-3.5 sm:pr-5 border-b border-r border-[#ede6d6]/[0.08] sm:border-0">
           <div className="font-mono text-[10px] uppercase tracking-wider text-[#756c60]">
             Saved Games
           </div>
@@ -176,7 +179,7 @@ export const HomePage: React.FC = () => {
           </div>
         </div>
 
-        <div className="py-3.5 pl-4 sm:px-5">
+        <div className="py-3 pl-3.5 sm:py-3.5 sm:px-5 border-b border-[#ede6d6]/[0.08] sm:border-0">
           <div className="font-mono text-[10px] uppercase tracking-wider text-[#756c60]">
             Latest Rating
           </div>
@@ -188,7 +191,7 @@ export const HomePage: React.FC = () => {
           </div>
         </div>
 
-        <div className="py-3.5 sm:px-5">
+        <div className="py-3 pr-3 sm:py-3.5 sm:px-5 border-r border-[#ede6d6]/[0.08] sm:border-0">
           <div className="font-mono text-[10px] uppercase tracking-wider text-[#756c60]">
             Games Reviewed
           </div>
@@ -202,7 +205,7 @@ export const HomePage: React.FC = () => {
           </div>
         </div>
 
-        <div className="py-3.5 pl-4 sm:pl-5">
+        <div className="py-3 pl-3.5 sm:py-3.5 sm:pl-5">
           <div className="font-mono text-[10px] uppercase tracking-wider text-[#756c60]">
             Castled ≤ Move 12
           </div>
@@ -219,13 +222,13 @@ export const HomePage: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.9fr)] gap-8 items-start pt-1">
         <div className="space-y-6">
           <section>
-            <div className="pb-3 border-b border-[#ede6d6]/[0.08] flex items-baseline justify-between">
+            <div className="pb-2 sm:pb-3 border-b border-[#ede6d6]/[0.08] flex items-center justify-between">
               <h2 className="font-serif text-xl font-medium text-[#ede6d6]">
                 Recent Games
               </h2>
               <Link
                 to="/games"
-                className="inline-flex items-center gap-1 font-mono text-xs text-[#c9964a] hover:text-[#d9aa63] transition"
+                className="inline-flex items-center gap-1 min-h-[44px] sm:min-h-0 px-1.5 -mr-1.5 font-mono text-xs text-[#c9964a] hover:text-[#d9aa63] transition"
               >
                 View all {savedGames.length}
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -237,7 +240,7 @@ export const HomePage: React.FC = () => {
                 <p>No games stored on your device yet.</p>
                 <Link
                   to="/import"
-                  className="inline-block text-xs font-medium text-[#c9964a] underline underline-offset-4"
+                  className="inline-flex items-center min-h-[44px] sm:min-h-0 text-sm sm:text-xs font-medium text-[#c9964a] underline underline-offset-4"
                 >
                   Sync from Chess.com / Lichess or paste a PGN →
                 </Link>
@@ -260,16 +263,16 @@ export const HomePage: React.FC = () => {
                     <Link
                       key={g.id}
                       to={buildGameReviewUrl(g.id)}
-                      className="flex items-center justify-between gap-3 py-3 px-1 hover:bg-[#161311] transition group"
+                      className="flex items-center justify-between gap-2.5 sm:gap-3 py-3 px-1 hover:bg-[#161311] transition group"
                     >
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
                           <span
-                            className={`px-1.5 py-0.5 rounded-[3px] font-mono text-[10px] uppercase border ${resultTone}`}
+                            className={`px-1.5 py-0.5 rounded-[3px] font-mono text-[10px] uppercase border shrink-0 ${resultTone}`}
                           >
                             {g.resultForUser}
                           </span>
-                          <span className="text-sm font-medium text-[#ede6d6] truncate">
+                          <span className="text-sm font-medium text-[#ede6d6] truncate min-w-0">
                             vs {opponent}
                             {oppElo ? (
                               <span className="font-mono text-xs text-[#a89f91] ml-1.5">
@@ -278,17 +281,19 @@ export const HomePage: React.FC = () => {
                             ) : null}
                           </span>
                           {g.timeClass && (
-                            <span className="font-mono text-[10px] uppercase text-[#756c60]">
+                            <span className="hidden sm:inline font-mono text-[10px] uppercase text-[#756c60] shrink-0">
                               {g.timeClass}
                             </span>
                           )}
                         </div>
-                        <div className="text-xs text-[#a89f91] mt-0.5 truncate">
-                          {g.userColor === 'w' ? 'White' : 'Black'} ·{' '}
-                          {g.openingEco ? `${g.openingEco} ` : ''}
-                          {g.openingName} ·{' '}
-                          <span className="font-mono text-[#756c60]">
-                            {g.meta.date}
+                        <div className="flex items-center gap-1 text-xs text-[#a89f91] mt-0.5 min-w-0">
+                          <span className="truncate min-w-0">
+                            {g.userColor === 'w' ? 'White' : 'Black'} ·{' '}
+                            {g.openingEco ? `${g.openingEco} ` : ''}
+                            {g.openingName}
+                          </span>
+                          <span className="font-mono text-[#756c60] shrink-0">
+                            · {g.meta.date}
                           </span>
                         </div>
                       </div>
@@ -360,13 +365,13 @@ export const HomePage: React.FC = () => {
 
         {/* Right: Quiet Study Notes / Focus Areas */}
         <section>
-          <div className="pb-3 border-b border-[#ede6d6]/[0.08] flex items-baseline justify-between">
+          <div className="pb-2 sm:pb-3 border-b border-[#ede6d6]/[0.08] flex items-center justify-between">
             <h2 className="font-serif text-xl font-medium text-[#ede6d6]">
               What to Work On
             </h2>
             <Link
               to="/insights"
-              className="inline-flex items-center gap-1 font-mono text-xs text-[#c9964a] hover:text-[#d9aa63] transition"
+              className="inline-flex items-center gap-1 min-h-[44px] sm:min-h-0 px-1.5 -mr-1.5 font-mono text-xs text-[#c9964a] hover:text-[#d9aa63] transition"
             >
               Progress
               <ArrowRight className="w-3.5 h-3.5" />
@@ -425,12 +430,12 @@ export const HomePage: React.FC = () => {
                     </p>
 
                     {rec.examples.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5 pt-1">
+                      <div className="flex flex-wrap gap-2 sm:gap-1.5 pt-1">
                         {rec.examples.slice(0, 2).map((ex, idx) => (
                           <Link
                             key={`${ex.gameId}-${ex.ply}-${idx}`}
                             to={buildGameReviewUrl(ex.gameId, { ply: ex.ply })}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[3px] bg-[#161311] hover:bg-[#1c1815] border border-[#ede6d6]/[0.09] font-mono text-[11px] text-[#ede6d6] transition"
+                            className="inline-flex items-center gap-1 min-h-[40px] sm:min-h-0 px-3 py-2 sm:px-2 sm:py-0.5 rounded-[3px] bg-[#161311] hover:bg-[#1c1815] border border-[#ede6d6]/[0.09] font-mono text-xs sm:text-[11px] text-[#ede6d6] transition"
                           >
                             <span>
                               {ex.moveNumber}

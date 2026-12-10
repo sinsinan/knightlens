@@ -29,6 +29,23 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+.pb-nav-safe {
+  padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+}
+
+.pb-dock-safe {
+  padding-bottom: calc(4.25rem + env(safe-area-inset-bottom, 0px));
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Custom thin warm espresso scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
