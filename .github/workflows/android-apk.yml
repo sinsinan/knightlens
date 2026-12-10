@@ -157,18 +157,14 @@ jobs:
           fi
           gh release create "$TAG" "$RELEASE_APK" "${FLAGS[@]}"
 
-  deploy-pages:
-    name: Deploy to GitHub Pages
+  build-pages:
+    name: Build GitHub Pages
     needs: build-android-apk
     if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     permissions:
       contents: read
       pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
       - name: Checkout repository
@@ -201,6 +197,19 @@ jobs:
         with:
           path: dist
 
+  deploy-pages:
+    name: Deploy to GitHub Pages
+    needs: build-pages
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
