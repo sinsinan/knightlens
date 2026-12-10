@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sinsinan.github.io/knightlens/sitemap.xml

@@ -189,8 +189,7 @@ jobs:
           BASE_PATH="${RAW_BASE%/}/"
           echo "Building GitHub Pages bundle with VITE_BASE_PATH=${BASE_PATH}"
           VITE_BASE_PATH="${BASE_PATH}" npm run build
-          cp dist/index.html dist/404.html
-          touch dist/.nojekyll
+          node scripts/generate-pages-routes.mjs
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5

@@ -1,6 +1,12 @@
 # KnightLens
 
-An open-source, local-first chess study, puzzle studio, sparring arena, and post-game Stockfish WASM analysis workspace.
+[![Live Web App](https://img.shields.io/badge/Live%20Web%20App-GitHub%20Pages-c9964a?style=flat-square)](https://sinsinan.github.io/knightlens/)
+[![Android APK](https://img.shields.io/github/v/release/sinsinan/knightlens?label=Android%20APK&style=flat-square&color=7fa36b)](https://github.com/sinsinan/knightlens/releases/latest)
+[![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-ede6d6?style=flat-square)](LICENSE)
+
+An open-source, local-first chess study, puzzle studio, sparring arena, and post-game Stockfish WASM analysis workspace for Web, PWA, Android, and iOS.
+
+**[Launch Live Web App](https://sinsinan.github.io/knightlens/)** · **[Download Android APK](https://github.com/sinsinan/knightlens/releases/latest)** · **[Request a Feature](https://github.com/sinsinan/knightlens/issues/new?template=feature_request.yml)** · **[Report a Bug](https://github.com/sinsinan/knightlens/issues/new?template=bug_report.yml)**
 
 > **Disclaimer:** KnightLens is an independent open-source project. It is **not** affiliated with, endorsed by, or sponsored by Chess.com or Lichess.
 
@@ -62,6 +68,14 @@ npm run cap:android
 # Open native iOS project in Xcode (macOS)
 npm run cap:ios
 ```
+
+## Feature Requests & Feedback
+
+Have an idea for a new study drill, engine visualization, mobile UX improvement, or integration?
+
+- **[Request a Feature](https://github.com/sinsinan/knightlens/issues/new?template=feature_request.yml)** — share your chess workflow and proposed improvement
+- **[Report a Bug](https://github.com/sinsinan/knightlens/issues/new?template=bug_report.yml)** — flag a bug, broken mobile layout, or PGN/FEN edge case
+- **[Browse Open Issues](https://github.com/sinsinan/knightlens/issues)** — upvote or comment on existing requests
 
 ## License
 

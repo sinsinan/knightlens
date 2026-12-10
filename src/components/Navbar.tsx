@@ -2,15 +2,22 @@ import React from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
   Archive,
+  ArrowUpRight,
   BookOpen,
   CheckCircle2,
   FolderOpen,
   Home,
+  MessageSquarePlus,
   Puzzle,
   Settings,
   Swords,
   TrendingUp,
 } from 'lucide-react';
+import {
+  BUG_REPORT_URL,
+  FEATURE_REQUEST_URL,
+  GITHUB_REPO_URL,
+} from '../constants/links';
 import { useGameVault } from '../context/GameVaultContext';
 import { loadAgentConfig } from '../storage/agentSettings';
 import { BrandMark } from './BrandMark';
@@ -192,8 +199,41 @@ export const Navbar: React.FC = () => {
             )}
           </NavLink>
 
-          <div className="px-3 pt-3 text-[10px] leading-relaxed text-[#756c60]">
-            <div>GPL-3.0 · Open Source</div>
+          <a
+            href={FEATURE_REQUEST_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-between gap-2.5 px-3 py-2 text-[13px] font-medium text-[#a89f91] hover:text-[#ede6d6] hover:bg-[#1c1815] border-l-2 border-transparent rounded-r-[4px] transition"
+          >
+            <span className="inline-flex items-center gap-2.5 min-w-0">
+              <MessageSquarePlus className="w-4 h-4 stroke-[1.6] text-[#c9964a]/85 shrink-0" />
+              <span className="truncate">Request Feature</span>
+            </span>
+            <ArrowUpRight className="w-3.5 h-3.5 text-[#756c60] shrink-0" />
+          </a>
+
+          <div className="px-3 pt-3 text-[10px] leading-relaxed text-[#756c60] space-y-1">
+            <div className="flex items-center gap-2 flex-wrap">
+              <a
+                href={GITHUB_REPO_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#a89f91] hover:text-[#ede6d6] transition"
+              >
+                GitHub
+              </a>
+              <span>·</span>
+              <a
+                href={BUG_REPORT_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#a89f91] hover:text-[#ede6d6] transition"
+              >
+                Report Bug
+              </a>
+              <span>·</span>
+              <span>GPL-3.0</span>
+            </div>
             <div>Not affiliated with Chess.com or Lichess.</div>
           </div>
         </div>

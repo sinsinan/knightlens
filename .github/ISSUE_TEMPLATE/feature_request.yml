@@ -1,0 +1,56 @@
+name: Feature Request
+description: Suggest an improvement, study tool, or UX enhancement for KnightLens
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping shape KnightLens! Please describe the chess study workflow or improvement you'd like to see.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area of the app
+      description: Which workspace or platform does this relate to?
+      options:
+        - Game Review & Stockfish Analysis
+        - Play vs Computer / Position Forking
+        - Tactical Puzzles Studio
+        - AI Coach / Study Plan
+        - Progress & Insights
+        - Chess Basics / Beginner Onboarding
+        - Chess.com / Lichess / PGN Import
+        - Mobile UX (Android / iOS / Mobile Web)
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Chess Goal or Problem
+      description: What are you trying to do today that feels missing, slow, or confusing?
+      placeholder: e.g. When reviewing endgames on mobile, I'd like to...
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed Solution
+      description: How should this work from a player's perspective?
+      placeholder: Describe the button, view, shortcut, or behavior you have in mind.
+    validations:
+      required: true
+  - type: checkboxes
+    id: platforms
+    attributes:
+      label: Platforms you use
+      options:
+        - label: Desktop Web / PWA
+        - label: Mobile Web / PWA
+        - label: Android APK
+        - label: iOS (Capacitor)
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional Context or Examples
+      description: Optional screenshots, links, or PGN/FEN examples.

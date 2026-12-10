@@ -3,7 +3,13 @@ import { Loader2 } from 'lucide-react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Navbar } from './components/Navbar';
+import {
+  BUG_REPORT_URL,
+  FEATURE_REQUEST_URL,
+  GITHUB_REPO_URL,
+} from './constants/links';
 import { GameVaultProvider } from './context/GameVaultContext';
+import { applyRouteMeta } from './utils/seo';
 
 const HomePage = lazy(() =>
   import('./pages/HomePage').then((m) => ({ default: m.HomePage })),
@@ -48,6 +54,14 @@ const ScrollToTop = () => {
   return null;
 };
 
+const RouteMeta = () => {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    applyRouteMeta(pathname);
+  }, [pathname]);
+  return null;
+};
+
 export function App() {
   const { pathname } = useLocation();
   const isFocusedReview = pathname.startsWith('/game/');
@@ -57,6 +71,7 @@ export function App() {
   return (
     <GameVaultProvider>
       <ScrollToTop />
+      <RouteMeta />
       <div className="min-h-dvh bg-[#12100e] text-[#ede6d6] flex flex-col lg:flex-row">
         <Navbar />
         <div
@@ -84,8 +99,36 @@ export function App() {
             </ErrorBoundary>
           </div>
           {!hideMobileFooter && (
-            <footer className="lg:hidden border-t border-[#ede6d6]/[0.07] bg-[#161311] px-4 py-3 text-center text-[11px] text-[#756c60]">
-              KnightLens · Open-source chess study (GPL-3.0) · Not affiliated with Chess.com or Lichess.
+            <footer className="lg:hidden border-t border-[#ede6d6]/[0.07] bg-[#161311] px-4 py-3 text-center text-[11px] text-[#756c60] space-y-1">
+              <div className="flex items-center justify-center flex-wrap gap-x-4 gap-y-1">
+                <a
+                  href={FEATURE_REQUEST_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center min-h-[36px] px-1 text-[#c9964a] hover:text-[#d9aa63] transition"
+                >
+                  Request Feature
+                </a>
+                <a
+                  href={BUG_REPORT_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center min-h-[36px] px-1 text-[#a89f91] hover:text-[#ede6d6] transition"
+                >
+                  Report Bug
+                </a>
+                <a
+                  href={GITHUB_REPO_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center min-h-[36px] px-1 text-[#a89f91] hover:text-[#ede6d6] transition"
+                >
+                  GitHub
+                </a>
+              </div>
+              <div>
+                KnightLens · Open-source chess study (GPL-3.0) · Not affiliated with Chess.com or Lichess.
+              </div>
             </footer>
           )}
         </div>

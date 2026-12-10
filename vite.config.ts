@@ -443,8 +443,13 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,wasm,ico,woff2}'],
+        globIgnores: ['og-image.png'],
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
-        navigateFallbackDenylist: [/^\/api\//],
+        navigateFallbackDenylist: [
+          /^\/api\//,
+          /\/robots\.txt$/,
+          /\/sitemap\.xml$/,
+        ],
       },
     }),
   ],

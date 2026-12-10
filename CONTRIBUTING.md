@@ -2,6 +2,13 @@
 
 Thank you for helping improve KnightLens!
 
+## Feature Requests & Bug Reports
+
+Not writing code yet? Opening well-scoped feedback helps just as much:
+
+- [Request a Feature](https://github.com/sinsinan/knightlens/issues/new?template=feature_request.yml)
+- [Report a Bug](https://github.com/sinsinan/knightlens/issues/new?template=bug_report.yml)
+
 ## Guidelines
 
 1. **License Compatibility:** This project is licensed under **GPL-3.0-only**. Any new dependencies or assets must be GPL-3.0 compatible (MIT, BSD, ISC, Apache-2.0, GPL-2.0+, CC BY-SA 3.0/4.0).

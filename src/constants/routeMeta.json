@@ -1,0 +1,51 @@
+{
+  "siteUrl": "https://sinsinan.github.io/knightlens",
+  "defaultTitle": "KnightLens — Free Open-Source Chess Analysis, Game Review & Puzzles",
+  "defaultDescription": "Free, open-source chess study studio powered by offline Stockfish WASM. Review Chess.com, Lichess, or PGN games, drill tactical puzzles, and spar against Elo-tuned bots.",
+  "routes": {
+    "/": {
+      "title": "KnightLens — Free Open-Source Chess Analysis, Game Review & Puzzles",
+      "description": "Free, open-source chess study studio powered by offline Stockfish WASM. Review Chess.com, Lichess, or PGN games, drill tactical puzzles, and spar against Elo-tuned bots.",
+      "canonicalPath": "/"
+    },
+    "/puzzles": {
+      "title": "Tactical Chess Puzzles — KnightLens",
+      "description": "Solve verified tactical chess puzzles, mine custom puzzles from your own games with Stockfish, and get Socratic no-spoiler hints.",
+      "canonicalPath": "/puzzles/"
+    },
+    "/play": {
+      "title": "Play vs Stockfish & Practice Openings — KnightLens",
+      "description": "Spar against Elo-calibrated Stockfish from any opening or custom FEN position, or explore variations freely in sandbox mode.",
+      "canonicalPath": "/play/"
+    },
+    "/learn": {
+      "title": "Learn Chess Basics Interactively — KnightLens",
+      "description": "Beginner-friendly interactive chess fundamentals: piece movement, checkmate patterns, opening principles, and blunder-avoidance checklists.",
+      "canonicalPath": "/learn/"
+    },
+    "/import": {
+      "title": "Import Chess.com, Lichess & PGN Games — KnightLens",
+      "description": "Sync your public Chess.com or Lichess games, upload PGN collections, or load any FEN position into your local offline chess vault.",
+      "canonicalPath": "/import/"
+    },
+    "/games": {
+      "title": "Saved Chess Games Archive — KnightLens",
+      "description": "Browse, filter, and review all your saved Chess.com, Lichess, and PGN games locally with instant Stockfish evaluation.",
+      "canonicalPath": "/games/"
+    },
+    "/insights": {
+      "title": "Chess Progress & Mistake Insights — KnightLens",
+      "description": "Track chess accuracy by game phase, rating trends, opening performance, castling habits, and personalized practice drills.",
+      "canonicalPath": "/insights/"
+    },
+    "/agent": {
+      "title": "AI Chess Coach & Study Plan Settings — KnightLens",
+      "description": "Use KnightLens's offline built-in chess coach or connect your own Ollama, Gemini, or OpenAI-compatible model for personalized study.",
+      "canonicalPath": "/agent/"
+    }
+  },
+  "gameReviewFallback": {
+    "title": "Chess Game Review — KnightLens",
+    "description": "In-browser Stockfish WASM chess game review with move classifications, interactive best lines, mistake retry, and position forking."
+  }
+}

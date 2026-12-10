@@ -1,15 +1,25 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   ArrowUpRight,
   BookOpen,
+  Bug,
+  Download,
   FolderOpen,
+  MessageSquarePlus,
   RefreshCw,
 } from 'lucide-react';
+import {
+  BUG_REPORT_URL,
+  FEATURE_REQUEST_URL,
+  GITHUB_REPO_URL,
+  RELEASES_URL,
+} from '../constants/links';
 import { useGameVault } from '../context/GameVaultContext';
 import { buildCoachInsights } from '../engine/weaknessAnalyzer';
 import { buildGameReviewUrl } from '../utils/gameRoutes';
+import { isNativePlatform } from '../utils/nativePlatform';
 
 export const HomePage: React.FC = () => {
   const {
@@ -22,10 +32,6 @@ export const HomePage: React.FC = () => {
     syncStatusMessage,
     syncChessCom,
   } = useGameVault();
-
-  useEffect(() => {
-    document.title = 'Home — KnightLens';
-  }, []);
 
   const insights = useMemo(() => buildCoachInsights(savedGames), [savedGames]);
   const latestGame = savedGames[0];
@@ -458,6 +464,65 @@ export const HomePage: React.FC = () => {
           )}
         </section>
       </div>
+
+      {/* Editorial Community & Feature Feedback Strip */}
+      <section className="border-t border-[#ede6d6]/[0.09] pt-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div className="space-y-1 min-w-0">
+          <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#c9964a]">
+            OPEN SOURCE · COMMUNITY
+          </div>
+          <h2 className="font-serif text-lg sm:text-xl font-medium text-[#ede6d6]">
+            Have a feature idea or spotted a bug?
+          </h2>
+          <p className="text-xs text-[#a89f91] max-w-2xl leading-relaxed">
+            KnightLens is free, local-first, and built in the open. Request features, report issues, or follow new releases on GitHub.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <a
+            href={FEATURE_REQUEST_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-0 px-3.5 py-2 rounded-[4px] bg-[#161311] hover:bg-[#1c1815] text-[#e3b975] border border-[#c9964a]/45 text-xs font-medium transition"
+          >
+            <MessageSquarePlus className="w-3.5 h-3.5 shrink-0" />
+            <span>Request a Feature</span>
+          </a>
+
+          <a
+            href={BUG_REPORT_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-0 px-3.5 py-2 rounded-[4px] bg-[#161311] hover:bg-[#1c1815] text-[#ede6d6] border border-[#ede6d6]/[0.12] text-xs font-medium transition"
+          >
+            <Bug className="w-3.5 h-3.5 text-[#a89f91] shrink-0" />
+            <span>Report Bug</span>
+          </a>
+
+          <a
+            href={GITHUB_REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-0 px-3.5 py-2 rounded-[4px] bg-[#161311] hover:bg-[#1c1815] text-[#ede6d6] border border-[#ede6d6]/[0.12] text-xs font-medium transition"
+          >
+            <span>GitHub</span>
+            <ArrowUpRight className="w-3.5 h-3.5 text-[#756c60] shrink-0" />
+          </a>
+
+          {!isNativePlatform() && (
+            <a
+              href={RELEASES_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-0 px-3.5 py-2 rounded-[4px] bg-[#161311] hover:bg-[#1c1815] text-[#a89f91] hover:text-[#ede6d6] border border-[#ede6d6]/[0.12] text-xs font-medium transition"
+            >
+              <Download className="w-3.5 h-3.5 shrink-0" />
+              <span>Android APK</span>
+            </a>
+          )}
+        </div>
+      </section>
     </main>
   );
 };

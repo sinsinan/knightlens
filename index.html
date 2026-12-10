@@ -13,11 +13,95 @@
       content="black-translucent"
     />
     <meta name="apple-mobile-web-app-title" content="KnightLens" />
+    <meta name="application-name" content="KnightLens" />
     <meta
       name="description"
-      content="Open-source chess study studio — offline Stockfish analysis, game review, tactical puzzles, and multi-platform AI coaching."
+      content="Free, open-source chess study studio powered by offline Stockfish WASM. Review Chess.com, Lichess, or PGN games, drill tactical puzzles, and spar against Elo-tuned bots."
     />
-    <title>KnightLens — Open-Source Chess Study</title>
+    <meta
+      name="keywords"
+      content="chess analysis, free game review, stockfish wasm, chess puzzles, open source chess, lichess analysis, chess.com pgn analyzer, chess coach, elo sparring"
+    />
+    <meta name="author" content="KnightLens Contributors" />
+    <meta name="robots" content="index, follow" />
+    <title>KnightLens — Free Open-Source Chess Analysis, Game Review &amp; Puzzles</title>
+    <link rel="canonical" href="https://sinsinan.github.io/knightlens/" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="KnightLens" />
+    <meta property="og:locale" content="en_US" />
+    <meta
+      property="og:title"
+      content="KnightLens — Free Open-Source Chess Analysis, Game Review &amp; Puzzles"
+    />
+    <meta
+      property="og:description"
+      content="Free, open-source chess study studio powered by offline Stockfish WASM. Review Chess.com, Lichess, or PGN games, drill tactical puzzles, and spar against Elo-tuned bots."
+    />
+    <meta property="og:url" content="https://sinsinan.github.io/knightlens/" />
+    <meta
+      property="og:image"
+      content="https://sinsinan.github.io/knightlens/og-image.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="KnightLens open-source chess analysis workspace showing Stockfish evaluation and tactical lines"
+    />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="KnightLens — Free Open-Source Chess Analysis, Game Review &amp; Puzzles"
+    />
+    <meta
+      name="twitter:description"
+      content="Free, open-source chess study studio powered by offline Stockfish WASM. Review Chess.com, Lichess, or PGN games, drill tactical puzzles, and spar against Elo-tuned bots."
+    />
+    <meta
+      name="twitter:image"
+      content="https://sinsinan.github.io/knightlens/og-image.png"
+    />
+    <meta
+      name="twitter:image:alt"
+      content="KnightLens open-source chess analysis workspace showing Stockfish evaluation and tactical lines"
+    />
+
+    <!-- Structured Data (Schema.org WebApplication) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "KnightLens",
+        "alternateName": "KnightLens Chess Study Studio",
+        "url": "https://sinsinan.github.io/knightlens/",
+        "description": "Free, open-source chess study studio powered by offline Stockfish WASM. Review Chess.com, Lichess, or PGN games, drill tactical puzzles, learn chess fundamentals, and spar against Elo-tuned bots.",
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Web, Android, iOS",
+        "browserRequirements": "Requires JavaScript and WebAssembly",
+        "isAccessibleForFree": true,
+        "license": "https://www.gnu.org/licenses/gpl-3.0.en.html",
+        "image": "https://sinsinan.github.io/knightlens/og-image.png",
+        "sameAs": ["https://github.com/sinsinan/knightlens"],
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "featureList": [
+          "Offline Stockfish WASM post-game review and MultiPV analysis",
+          "Chess.com, Lichess, PGN, and FEN archive sync",
+          "Fork any position into Elo-calibrated Stockfish sparring",
+          "Tactical puzzle studio with game-mined puzzles and Socratic hints",
+          "Beginner-friendly interactive Chess Basics guide",
+          "Optional local Ollama, Gemini, or OpenAI-compatible AI coaching"
+        ]
+      }
+    </script>
+
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%icons/icon.svg" />
     <link rel="apple-touch-icon" href="%BASE_URL%icons/apple-touch-icon-180.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -29,6 +113,20 @@
   </head>
   <body class="bg-[#12100e] text-[#ede6d6] antialiased selection:bg-[#c9964a]/30">
     <div id="root"></div>
+    <noscript>
+      <main style="max-width: 720px; margin: 48px auto; padding: 0 20px; font-family: system-ui, sans-serif; color: #ede6d6;">
+        <h1>KnightLens — Open-Source Chess Study Studio</h1>
+        <p>
+          KnightLens requires JavaScript and WebAssembly to run offline Stockfish analysis,
+          game review, tactical puzzles, and Elo sparring in your browser.
+        </p>
+        <ul>
+          <li><a href="https://github.com/sinsinan/knightlens" style="color: #c9964a;">Source Code on GitHub</a></li>
+          <li><a href="https://github.com/sinsinan/knightlens/issues/new?template=feature_request.yml" style="color: #c9964a;">Request a Feature</a></li>
+          <li><a href="https://github.com/sinsinan/knightlens/releases/latest" style="color: #c9964a;">Download Latest Android APK</a></li>
+        </ul>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

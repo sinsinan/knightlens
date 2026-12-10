@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Try KnightLens Live (Web / PWA)
+    url: https://sinsinan.github.io/knightlens/
+    about: Launch the hosted web studio in your browser
+  - name: Download Latest Android APK
+    url: https://github.com/sinsinan/knightlens/releases/latest
+    about: Grab the latest prebuilt Android debug APK release

@@ -1,0 +1,50 @@
+name: Bug Report
+description: Report broken analysis, UI glitches, sync failures, or mobile layout issues
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Sorry you ran into a bug! Sharing your platform and reproduction steps makes it much faster to fix.
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Live Web App (GitHub Pages)
+        - Local Dev / Self-Hosted Web
+        - Android APK
+        - iOS App
+        - Mobile Browser (Safari / Chrome)
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App Version / Browser
+      description: Example - v1.0.1 Android APK or Chrome 131 on desktop
+      placeholder: v1.0.1 / Safari iOS 18
+  - type: textarea
+    id: what_happened
+    attributes:
+      label: What Happened?
+      description: Describe what went wrong and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      value: |
+        1. Go to '...'
+        2. Click or tap on '...'
+        3. See error or layout issue
+    validations:
+      required: true
+  - type: textarea
+    id: pgn_or_fen
+    attributes:
+      label: Optional PGN, FEN, or Console Errors
+      description: Please remove any private tokens before pasting.
+      render: text
