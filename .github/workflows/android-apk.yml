@@ -43,7 +43,7 @@ jobs:
 
       - name: Typecheck, test, and build web app
         run: |
-          npx tsc --noEmit
+          npx tsc -b --noEmit
           npm test
           npm run build
 
