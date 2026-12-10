@@ -18,10 +18,49 @@ jobs:
   build-android-apk:
     name: Build Debug APK
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      tag: ${{ steps.meta.outputs.tag }}
+      is_prerelease: ${{ steps.meta.outputs.is_prerelease }}
+      should_release: ${{ steps.meta.outputs.should_release }}
+      artifact_name: ${{ steps.meta.outputs.artifact_name }}
+      apk_file: ${{ steps.meta.outputs.apk_file }}
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+
+      - name: Read version from package.json
+        id: meta
+        run: |
+          VERSION=$(node -p "String(require('./package.json').version || '').trim()")
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Invalid semver in package.json: '$VERSION'"
+            exit 1
+          fi
+          TAG="v${VERSION}"
+          IS_PRERELEASE="false"
+          if [[ "$VERSION" == *-* ]]; then
+            IS_PRERELEASE="true"
+          fi
+          SHOULD_RELEASE="false"
+          if [ "${{ github.event_name }}" = "push" ] && [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            EXISTING_TAG=$(git ls-remote --tags origin "refs/tags/${TAG}")
+            if [ -z "$EXISTING_TAG" ]; then
+              SHOULD_RELEASE="true"
+            fi
+          fi
+          SHORT_SHA="${GITHUB_SHA::7}"
+          APK_FILE="knightlens-${TAG}-${SHORT_SHA}-debug.apk"
+          {
+            echo "version=${VERSION}"
+            echo "tag=${TAG}"
+            echo "is_prerelease=${IS_PRERELEASE}"
+            echo "should_release=${SHOULD_RELEASE}"
+            echo "artifact_name=knightlens-debug-apk-${{ github.run_number }}"
+            echo "apk_file=${APK_FILE}"
+          } >> "$GITHUB_OUTPUT"
+          echo "Detected version=${VERSION}, tag=${TAG}, prerelease=${IS_PRERELEASE}, should_release=${SHOULD_RELEASE}"
 
       - name: Setup Node.js 24
         uses: actions/setup-node@v7
@@ -65,18 +104,55 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon --stacktrace
+          ./gradlew assembleDebug --no-daemon --stacktrace \
+            -PappVersionCode="${{ github.run_number }}" \
+            -PappVersionName="${{ steps.meta.outputs.version }}"
 
-      - name: Name APK with commit SHA
+      - name: Name APK with version and commit SHA
         run: |
-          SHORT_SHA="${GITHUB_SHA::7}"
-          cp android/app/build/outputs/apk/debug/app-debug.apk "knightlens-${SHORT_SHA}-debug.apk"
-          ls -lh "knightlens-${SHORT_SHA}-debug.apk"
+          APK_FILE="${{ steps.meta.outputs.apk_file }}"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "$APK_FILE"
+          ls -lh "$APK_FILE"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v7
         with:
-          name: knightlens-debug-apk-${{ github.run_number }}
-          path: knightlens-*-debug.apk
+          name: ${{ steps.meta.outputs.artifact_name }}
+          path: ${{ steps.meta.outputs.apk_file }}
           if-no-files-found: error
           retention-days: 30
+
+  publish-release:
+    name: Publish GitHub Release (${{ needs.build-android-apk.outputs.tag }})
+    needs: build-android-apk
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.build-android-apk.outputs.should_release == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download APK artifact
+        uses: actions/download-artifact@v7
+        with:
+          name: ${{ needs.build-android-apk.outputs.artifact_name }}
+          path: release-dist
+
+      - name: Publish Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.build-android-apk.outputs.tag }}
+          IS_PRERELEASE: ${{ needs.build-android-apk.outputs.is_prerelease }}
+          SRC_APK: release-dist/${{ needs.build-android-apk.outputs.apk_file }}
+        run: |
+          RELEASE_APK="release-dist/knightlens-${TAG}-debug.apk"
+          cp "$SRC_APK" "$RELEASE_APK"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release ${TAG} already exists; skipping."
+            exit 0
+          fi
+          FLAGS=(--target "$GITHUB_SHA" --title "KnightLens ${TAG}" --generate-notes)
+          if [ "$IS_PRERELEASE" = "true" ]; then
+            FLAGS+=(--prerelease)
+          fi
+          gh release create "$TAG" "$RELEASE_APK" "${FLAGS[@]}"
