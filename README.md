@@ -2,6 +2,7 @@
 
 [![Live Web App](https://img.shields.io/badge/Live%20Web%20App-GitHub%20Pages-c9964a?style=flat-square)](https://sinsinan.github.io/knightlens/)
 [![Android APK](https://img.shields.io/github/v/release/sinsinan/knightlens?label=Android%20APK&style=flat-square&color=7fa36b)](https://github.com/sinsinan/knightlens/releases/latest)
+[![GitHub Stars](https://img.shields.io/github/stars/sinsinan/knightlens?style=flat-square&color=c9964a)](https://github.com/sinsinan/knightlens/stargazers)
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-ede6d6?style=flat-square)](LICENSE)
 
 An open-source, local-first chess study, puzzle studio, sparring arena, and post-game Stockfish WASM analysis workspace for Web, PWA, Android, and iOS.
@@ -9,6 +10,40 @@ An open-source, local-first chess study, puzzle studio, sparring arena, and post
 **[Launch Live Web App](https://sinsinan.github.io/knightlens/)** · **[Download Android APK](https://github.com/sinsinan/knightlens/releases/latest)** · **[Request a Feature](https://github.com/sinsinan/knightlens/issues/new?template=feature_request.yml)** · **[Report a Bug](https://github.com/sinsinan/knightlens/issues/new?template=bug_report.yml)**
 
 > **Disclaimer:** KnightLens is an independent open-source project. It is **not** affiliated with, endorsed by, or sponsored by Chess.com or Lichess.
+
+![KnightLens Game Review — Stockfish WASM Analysis on Morphy's Opera Game](docs/screenshots/desktop-review.png)
+
+## Screenshots
+
+### Desktop — Tactical Puzzles & Opening Sparring
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="docs/screenshots/desktop-puzzles.png" alt="KnightLens Tactical Puzzle Studio" />
+      <p align="center"><sub><b>Tactical Puzzle Studio</b> — curated puzzles, game-mined drills &amp; Study Notes</sub></p>
+    </td>
+    <td width="50%">
+      <img src="docs/screenshots/desktop-play.png" alt="KnightLens Play vs Computer and Opening Sparring" />
+      <p align="center"><sub><b>Play &amp; Opening Sparring</b> — Elo-tuned Stockfish &amp; custom FEN drilling</sub></p>
+    </td>
+  </tr>
+</table>
+
+### Mobile & Android / iOS
+
+<table>
+  <tr>
+    <td align="center">
+      <img src="docs/screenshots/mobile-review.png" width="260" alt="KnightLens Mobile Game Review" />
+      <p align="center"><sub><b>Mobile Game Review</b> — full-bleed board &amp; one-thumb dock</sub></p>
+    </td>
+    <td align="center">
+      <img src="docs/screenshots/mobile-puzzles.png" width="260" alt="KnightLens Mobile Tactical Puzzles" />
+      <p align="center"><sub><b>Mobile Puzzles</b> — board, prompt &amp; controls above the fold</sub></p>
+    </td>
+  </tr>
+</table>
 
 ## Features
 
