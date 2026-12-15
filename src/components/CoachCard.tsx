@@ -239,10 +239,21 @@ export const CoachCard: React.FC<CoachCardProps> = ({
               {showInteractiveBestLine && (
                 <div className="mt-2.5 rounded-[4px] bg-[#12100e] border border-[#ede6d6]/[0.09] p-2.5 space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[10px] uppercase tracking-wider text-[#7fa36b]">
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-[#7fa36b] min-w-0">
                       Better Line · Tap any move
                     </span>
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        disabled={bestLineStep === null}
+                        onClick={() => onPlayBestLineStep(null)}
+                        title="Reset better line"
+                        aria-label="Reset better line"
+                        className="w-10 h-10 sm:w-auto lg:h-6 sm:px-2.5 lg:px-2 inline-flex items-center justify-center gap-1 rounded-[3px] bg-[#1c1815] hover:bg-[#25201b] disabled:opacity-35 disabled:hover:bg-[#1c1815] disabled:cursor-default text-xs lg:text-[10px] font-medium text-[#a89f91] hover:text-[#ede6d6] cursor-pointer transition"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5 lg:w-3 lg:h-3 shrink-0" />
+                        <span className="hidden sm:inline">Reset</span>
+                      </button>
                       <button
                         type="button"
                         disabled={bestLineStep === null}
@@ -255,7 +266,7 @@ export const CoachCard: React.FC<CoachCardProps> = ({
                         }
                         title="Step back"
                         aria-label="Step back in better line"
-                        className="w-10 h-10 lg:w-auto lg:h-auto lg:p-1 flex items-center justify-center rounded-[3px] bg-[#1c1815] hover:bg-[#25201b] disabled:opacity-35 text-[#ede6d6] cursor-pointer transition"
+                        className="w-10 h-10 lg:w-6 lg:h-6 inline-flex items-center justify-center rounded-[3px] bg-[#1c1815] hover:bg-[#25201b] disabled:opacity-35 disabled:hover:bg-[#1c1815] disabled:cursor-default text-[#ede6d6] cursor-pointer transition"
                       >
                         <ChevronLeft className="w-4 h-4 lg:w-3.5 lg:h-3.5" />
                       </button>
@@ -272,19 +283,10 @@ export const CoachCard: React.FC<CoachCardProps> = ({
                         }
                         title="Step forward"
                         aria-label="Step forward in better line"
-                        className="w-10 h-10 lg:w-auto lg:h-auto lg:p-1 flex items-center justify-center rounded-[3px] bg-[#1c1815] hover:bg-[#25201b] disabled:opacity-35 text-[#ede6d6] cursor-pointer transition"
+                        className="w-10 h-10 lg:w-6 lg:h-6 inline-flex items-center justify-center rounded-[3px] bg-[#1c1815] hover:bg-[#25201b] disabled:opacity-35 disabled:hover:bg-[#1c1815] disabled:cursor-default text-[#ede6d6] cursor-pointer transition"
                       >
                         <ChevronRight className="w-4 h-4 lg:w-3.5 lg:h-3.5" />
                       </button>
-                      {bestLineStep !== null && (
-                        <button
-                          type="button"
-                          onClick={() => onPlayBestLineStep(null)}
-                          className="min-h-[40px] lg:min-h-0 px-3 lg:px-1.5 py-1.5 lg:py-0.5 rounded-[3px] bg-[#1c1815] hover:bg-[#25201b] text-xs lg:text-[10px] font-medium text-[#a89f91] hover:text-[#ede6d6] cursor-pointer"
-                        >
-                          Reset
-                        </button>
-                      )}
                     </div>
                   </div>
 
